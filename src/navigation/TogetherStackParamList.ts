@@ -60,6 +60,10 @@ export type TogetherStackParamList = {
    * existing one when `idea` is passed (either partner; the form is pre-filled).
    */
   AddDateIdea: { idea?: DateIdeaResponse } | undefined;
+  /** Filter + match dashboard for date ideas (the primary Date Ideas view). */
+  DateIdeasDashboard: undefined;
+  /** Spin wheel + coin-toss screen for picking a date idea. */
+  DateWheelScreen: undefined;
   /** The full shared calendar (month grid) as its own view. */
   Calendar: undefined;
   /** The couple's shared important dates (anniversaries, birthdays, milestones). */
@@ -86,4 +90,14 @@ export type TogetherStackParamList = {
   VisionBoardItemDetail: { itemId: string };
   /** Compose a new Vision Board item, or edit an existing one when `itemId` is set. */
   AddVisionBoardItem: { itemId?: string; sectionId?: string } | undefined;
+  /**
+   * Compose and send a date invite for a specific date idea.
+   * `idea` is the date idea being planned; `inviteId` is set when viewing/editing an existing invite.
+   */
+  PlanDateScreen: { idea: DateIdeaResponse; inviteId?: string };
+  /**
+   * The invite scroll view received by the partner — animated unwrap + accept/reschedule.
+   * `inviteId` is the invite to show.
+   */
+  DateInviteReceiveScreen: { inviteId: string };
 };

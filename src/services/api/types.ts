@@ -100,6 +100,10 @@ export interface ChangePasswordRequest {
   newPassword: string;
 }
 
+export interface ForgotPasswordRequest {
+  email: string;
+}
+
 // ─── Relationships ────────────────────────────────────────────────────────────
 
 export interface RelationshipMemberResponse {

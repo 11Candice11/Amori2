@@ -327,6 +327,210 @@ export const DATE_CATEGORY_DISPLAY: Record<DateCategory, string> = {
   Holiday: 'Holiday',
 };
 
+// ─── Date Planner rich-field enums ────────────────────────────────────────────
+
+export type DateVibeCategory =
+  | 'FoodAndSavor'    // 1
+  | 'OutdoorsAndWild' // 2
+  | 'CozySanctuary'   // 3
+  | 'CultureAndArt'   // 4
+  | 'Movement'        // 5
+  | 'AdventureTrip';  // 6
+
+export const DATE_VIBE_CATEGORY_VALUES: Record<DateVibeCategory, number> = {
+  FoodAndSavor: 1,
+  OutdoorsAndWild: 2,
+  CozySanctuary: 3,
+  CultureAndArt: 4,
+  Movement: 5,
+  AdventureTrip: 6,
+};
+
+export const DATE_VIBE_CATEGORY_LABELS: Record<number, DateVibeCategory> = {
+  1: 'FoodAndSavor',
+  2: 'OutdoorsAndWild',
+  3: 'CozySanctuary',
+  4: 'CultureAndArt',
+  5: 'Movement',
+  6: 'AdventureTrip',
+};
+
+export const DATE_VIBE_CATEGORY_DISPLAY: Record<DateVibeCategory, string> = {
+  FoodAndSavor: 'Food & Savor',
+  OutdoorsAndWild: 'Outdoors & Wild',
+  CozySanctuary: 'Cozy Sanctuary',
+  CultureAndArt: 'Culture & Art',
+  Movement: 'Movement',
+  AdventureTrip: 'Adventure Trip',
+};
+
+/** @deprecated Emojis removed — use DATE_VIBE_CATEGORY_DISPLAY only. */
+export const DATE_VIBE_CATEGORY_EMOJI: Record<DateVibeCategory, string> = {
+  FoodAndSavor: '',
+  OutdoorsAndWild: '',
+  CozySanctuary: '',
+  CultureAndArt: '',
+  Movement: '',
+  AdventureTrip: '',
+};
+
+export type DateAtmosphere = 'Indoors' | 'Outdoors' | 'Both'; // 1 | 2 | 3
+
+export const DATE_ATMOSPHERE_VALUES: Record<DateAtmosphere, number> = {
+  Indoors: 1,
+  Outdoors: 2,
+  Both: 3,
+};
+
+export const DATE_ATMOSPHERE_LABELS: Record<number, DateAtmosphere> = {
+  1: 'Indoors',
+  2: 'Outdoors',
+  3: 'Both',
+};
+
+export const DATE_ATMOSPHERE_DISPLAY: Record<DateAtmosphere, string> = {
+  Indoors: 'Indoors',
+  Outdoors: 'Outdoors',
+  Both: 'Both',
+};
+
+export type DateConnectionCircle = 'JustUsTwo' | 'GroupFriendly'; // 1 | 2
+
+export const DATE_CONNECTION_CIRCLE_VALUES: Record<DateConnectionCircle, number> = {
+  JustUsTwo: 1,
+  GroupFriendly: 2,
+};
+
+export const DATE_CONNECTION_CIRCLE_LABELS: Record<number, DateConnectionCircle> = {
+  1: 'JustUsTwo',
+  2: 'GroupFriendly',
+};
+
+export const DATE_CONNECTION_CIRCLE_DISPLAY: Record<DateConnectionCircle, string> = {
+  JustUsTwo: 'Just Us Two',
+  GroupFriendly: 'Group Friendly',
+};
+
+export type DateBudgetTier = 'Free' | 'Budget' | 'Standard' | 'Special'; // 1 | 2 | 3 | 4
+
+export const DATE_BUDGET_TIER_VALUES: Record<DateBudgetTier, number> = {
+  Free: 1,
+  Budget: 2,
+  Standard: 3,
+  Special: 4,
+};
+
+export const DATE_BUDGET_TIER_LABELS: Record<number, DateBudgetTier> = {
+  1: 'Free',
+  2: 'Budget',
+  3: 'Standard',
+  4: 'Special',
+};
+
+export const DATE_BUDGET_TIER_DISPLAY: Record<DateBudgetTier, string> = {
+  Free: 'Free ($)',
+  Budget: 'Budget ($$)',
+  Standard: 'Standard ($$$)',
+  Special: 'Special (Splurge)',
+};
+
+export const DATE_BUDGET_TIER_SHORT: Record<DateBudgetTier, string> = {
+  Free: '$0',
+  Budget: '$',
+  Standard: '$$',
+  Special: '$$$',
+};
+
+export type DateDurationBucket =
+  | 'QuickSpark'     // 1
+  | 'OneToTwoHours'  // 2
+  | 'HalfDay'        // 3
+  | 'FullDayEscape'; // 4
+
+export const DATE_DURATION_BUCKET_VALUES: Record<DateDurationBucket, number> = {
+  QuickSpark: 1,
+  OneToTwoHours: 2,
+  HalfDay: 3,
+  FullDayEscape: 4,
+};
+
+export const DATE_DURATION_BUCKET_LABELS: Record<number, DateDurationBucket> = {
+  1: 'QuickSpark',
+  2: 'OneToTwoHours',
+  3: 'HalfDay',
+  4: 'FullDayEscape',
+};
+
+export const DATE_DURATION_BUCKET_DISPLAY: Record<DateDurationBucket, string> = {
+  QuickSpark: '30m Quick Spark',
+  OneToTwoHours: '1–2 Hours',
+  HalfDay: 'Half Day (3–4h)',
+  FullDayEscape: 'Full Day Escape',
+};
+
+export const DATE_DURATION_BUCKET_SHORT: Record<DateDurationBucket, string> = {
+  QuickSpark: '~30min',
+  OneToTwoHours: '1–2h',
+  HalfDay: '3–4h',
+  FullDayEscape: 'Full day',
+};
+
+export type DateTimeOfDay = 'Morning' | 'Midday' | 'Sunset' | 'Night'; // 1 | 2 | 3 | 4
+
+export const DATE_TIME_OF_DAY_VALUES: Record<DateTimeOfDay, number> = {
+  Morning: 1,
+  Midday: 2,
+  Sunset: 3,
+  Night: 4,
+};
+
+export const DATE_TIME_OF_DAY_LABELS: Record<number, DateTimeOfDay> = {
+  1: 'Morning',
+  2: 'Midday',
+  3: 'Sunset',
+  4: 'Night',
+};
+
+export const DATE_TIME_OF_DAY_DISPLAY: Record<DateTimeOfDay, string> = {
+  Morning: 'Morning',
+  Midday: 'Midday',
+  Sunset: 'Sunset',
+  Night: 'Night',
+};
+
+export type DateTravelDistance =
+  | 'StrollWalk'   // 1
+  | 'Within15Min'  // 2
+  | 'Within30Min'  // 3
+  | 'AnyDistance'  // 4
+  | 'Home';        // 5
+
+export const DATE_TRAVEL_DISTANCE_VALUES: Record<DateTravelDistance, number> = {
+  StrollWalk: 1,
+  Within15Min: 2,
+  Within30Min: 3,
+  AnyDistance: 4,
+  Home: 5,
+};
+
+export const DATE_TRAVEL_DISTANCE_LABELS: Record<number, DateTravelDistance> = {
+  1: 'StrollWalk',
+  2: 'Within15Min',
+  3: 'Within30Min',
+  4: 'AnyDistance',
+  5: 'Home',
+};
+
+export const DATE_TRAVEL_DISTANCE_DISPLAY: Record<DateTravelDistance, string> = {
+  StrollWalk: 'Stroll/Walk',
+  Within15Min: 'Within 15min',
+  Within30Min: 'Within 30min',
+  AnyDistance: 'Any Distance',
+  Home: 'Home',
+};
+
+// ─── Date Planner interfaces ──────────────────────────────────────────────────
+
 export interface DateIdeaResponse {
   id: string;
   relationshipId: string;
@@ -350,6 +554,17 @@ export interface DateIdeaResponse {
   completedAt: string | null;
   createdAt: string;
   updatedAt: string | null;
+  // Rich fields (nullable — not all ideas are tagged)
+  /** Serialized as integer enum value. */
+  vibeCategory: number | null;
+  atmosphere: number | null;
+  connectionCircle: number | null;
+  budgetTier: number | null;
+  durationBucket: number | null;
+  timeOfDay: number | null;
+  travelDistance: number | null;
+  isSurpriseMode: boolean;
+  syncToBucketList: boolean;
 }
 
 export interface CreateDateIdeaRequest {
@@ -362,6 +577,16 @@ export interface CreateDateIdeaRequest {
   estimatedCost?: number | null;
   durationMinutes?: number | null;
   notes?: string | null;
+  // Rich fields
+  vibeCategory?: number | null;
+  atmosphere?: number | null;
+  connectionCircle?: number | null;
+  budgetTier?: number | null;
+  durationBucket?: number | null;
+  timeOfDay?: number | null;
+  travelDistance?: number | null;
+  isSurpriseMode?: boolean;
+  syncToBucketList?: boolean;
 }
 
 export interface UpdateDateIdeaRequest {
@@ -382,4 +607,81 @@ export interface UpdateDateIdeaRequest {
   notes?: string | null;
   isFavorite?: boolean;
   isCompleted?: boolean;
+  // Rich fields
+  vibeCategory?: number | null;
+  atmosphere?: number | null;
+  connectionCircle?: number | null;
+  budgetTier?: number | null;
+  durationBucket?: number | null;
+  timeOfDay?: number | null;
+  travelDistance?: number | null;
+  isSurpriseMode?: boolean;
+  syncToBucketList?: boolean;
+}
+
+export interface SpinDateIdeaRequest {
+  vibeCategory?: number | null;
+  atmosphere?: number | null;
+  connectionCircle?: number | null;
+  budgetTier?: number | null;
+  durationBucket?: number | null;
+  timeOfDay?: number | null;
+  travelDistance?: number | null;
+  excludeCompleted?: boolean;
+}
+
+// ─── Date Invites ─────────────────────────────────────────────────────────────
+//
+// A date invite is sent by one partner to the other, proposing a specific date
+// idea at a scheduled time. The recipient can accept (which creates a calendar
+// event) or suggest a new time (which sends a counter-proposal back).
+//
+// Source: backend/Amori.Api/Features/DatePlanner/DTOs/DateInvite*
+
+export type DateInviteStatus = 'Pending' | 'Accepted' | 'RescheduleRequested' | 'Cancelled';
+
+export interface DateInviteResponse {
+  id: string;
+  relationshipId: string;
+  dateIdeaId: string;
+  /** Full date idea snapshot for display on the invite scroll. */
+  dateIdea: DateIdeaResponse;
+  sentByUserId: string;
+  sentByName: string;
+  recipientUserId: string;
+  recipientName: string;
+  /** ISO 8601 — when the date is scheduled to start. */
+  scheduledAt: string;
+  status: DateInviteStatus;
+  /** Secret note revealed to the recipient only at start time. Null when no note. */
+  secretNote: string | null;
+  /** Playlist URL (Spotify / Apple Music / YouTube). Null when none. */
+  playlistUrl: string | null;
+  /** If the recipient suggested a new time, this is the ISO 8601 timestamp they proposed. */
+  suggestedAt: string | null;
+  /** Free-text message accompanying a reschedule suggestion. */
+  rescheduleMessage: string | null;
+  /** Set when the invite is accepted — the calendar event id. */
+  calendarEventId: string | null;
+  createdAt: string;
+  updatedAt: string | null;
+}
+
+export interface SendDateInviteRequest {
+  dateIdeaId: string;
+  /** ISO 8601 datetime — when the date starts. */
+  scheduledAt: string;
+  /** Optional message revealed to the recipient at start time. */
+  secretNote?: string | null;
+  /** Optional playlist URL. */
+  playlistUrl?: string | null;
+}
+
+export interface RespondDateInviteRequest {
+  /** 'Accepted' or 'RescheduleRequested'. */
+  status: 'Accepted' | 'RescheduleRequested';
+  /** Required when status is RescheduleRequested. ISO 8601. */
+  suggestedAt?: string | null;
+  /** Optional message with the reschedule request. */
+  rescheduleMessage?: string | null;
 }

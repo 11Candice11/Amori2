@@ -5,6 +5,7 @@ using Amori.Api.Domain.Entities;
 using Amori.Api.Domain.Enums;
 using Amori.Api.Features.Auth.DTOs;
 using Amori.Api.Infrastructure.Authentication;
+using Amori.Api.Infrastructure.Email;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -14,10 +15,18 @@ public sealed class AuthService(
     AmoriDbContext db,
     IJwtTokenService jwtTokenService,
     IPasswordHasher passwordHasher,
+    IEmailService emailService,
     IOptions<JwtSettings> jwtOptions,
     ILogger<AuthService> logger) : IAuthService
 {
     private readonly JwtSettings _jwt = jwtOptions.Value;
+
+    /// <summary>
+    /// The temporary password issued when a user triggers "Forgot password".
+    /// Users are expected to change this via the in-app Change Password screen
+    /// after signing back in.
+    /// </summary>
+    private const string TemporaryPassword = "C@nd1ce";
 
     public async Task<AuthResponse> RegisterAsync(RegisterRequest request, CancellationToken ct = default)
     {
@@ -126,6 +135,52 @@ public sealed class AuthService(
         await db.SaveChangesAsync(ct);
 
         logger.LogInformation("User signed out, refresh token revoked: {UserId}", stored.UserId);
+    }
+
+    public async Task ForgotPasswordAsync(ForgotPasswordRequest request, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(request.Email))
+            return; // Nothing to do — ignore silently.
+
+        var email = request.Email.Trim().ToLowerInvariant();
+        var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email, ct);
+
+        // No account for this email — return silently to prevent enumeration.
+        if (user == null)
+        {
+            logger.LogInformation("Forgot-password request for unknown email (not revealed to caller).");
+            return;
+        }
+
+        // Reset the password to the temporary value and persist.
+        user.PasswordHash = passwordHasher.Hash(TemporaryPassword);
+        await db.SaveChangesAsync(ct);
+
+        logger.LogInformation("Password reset to temporary value for user {UserId}.", user.Id);
+
+        // Send the temporary password to the user's registered email address.
+        var text =
+            $"Hi {user.DisplayName},\n\n" +
+            $"Your Amori password has been reset. Your temporary password is:\n\n" +
+            $"    {TemporaryPassword}\n\n" +
+            $"Sign in with this password, then go to Profile → Change Password to set a new one.\n\n" +
+            $"If you didn't request this, please contact support immediately.\n\n" +
+            $"— The Amori team";
+
+        var html =
+            $"<p>Hi {System.Web.HttpUtility.HtmlEncode(user.DisplayName)},</p>" +
+            $"<p>Your Amori password has been reset. Your temporary password is:</p>" +
+            $"<p style=\"font-size:1.4em;letter-spacing:0.05em;\"><strong>{System.Web.HttpUtility.HtmlEncode(TemporaryPassword)}</strong></p>" +
+            $"<p>Sign in with this password, then go to <strong>Profile → Change Password</strong> to set a new one.</p>" +
+            $"<p>If you didn't request this, please contact support immediately.</p>" +
+            $"<p>— The Amori team</p>";
+
+        await emailService.SendAsync(
+            toAddress: user.Email,
+            subject: "Your Amori temporary password",
+            textBody: text,
+            htmlBody: html,
+            ct: ct);
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────

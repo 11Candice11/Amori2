@@ -93,6 +93,13 @@ export interface PushHandlerCallbacks {
    * If eventDate is absent the handler falls back to today's date.
    */
   onOpenCalendarEvent?: (eventDate: string) => void;
+  /**
+   * Called when the user taps a date invite notification (received, accepted,
+   * rescheduled, or start-time). Opens the invite receive screen.
+   * Backend sends these with data.type === "DateInviteReceived" etc.
+   * and data.referenceId === <inviteId>.
+   */
+  onOpenDateInvite?: (inviteId: string) => void;
 }
 
 /**
@@ -221,6 +228,16 @@ function extractCalendarEventDate(data: NotificationData | undefined): string | 
  * navigation/notificationRouting), so the two always agree. Returns true when
  * the payload matched a known type and a callback ran.
  */
+function extractDateInviteId(data: NotificationData | undefined): string | null {
+  if (!data) return null;
+  const dateInviteTypes = [
+    'DateInviteReceived', 'DateInviteAccepted', 'DateInviteRescheduled',
+    'DateInviteStartNote', 'DateInviteStartPlaylist', 'DateInviteStarted',
+  ];
+  if (typeof data.type !== 'string' || !dateInviteTypes.includes(data.type)) return null;
+  return typeof data.referenceId === 'string' ? data.referenceId : null;
+}
+
 export function routeNotificationTap(
   data: NotificationData | undefined,
   callbacks: PushHandlerCallbacks,
@@ -277,6 +294,11 @@ export function routeNotificationTap(
   const calendarEventDate = extractCalendarEventDate(data);
   if (calendarEventDate && callbacks.onOpenCalendarEvent) {
     callbacks.onOpenCalendarEvent(calendarEventDate);
+    return true;
+  }
+  const dateInviteId = extractDateInviteId(data);
+  if (dateInviteId && callbacks.onOpenDateInvite) {
+    callbacks.onOpenDateInvite(dateInviteId);
     return true;
   }
   return false;

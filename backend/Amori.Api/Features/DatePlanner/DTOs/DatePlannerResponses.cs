@@ -25,4 +25,15 @@ public sealed class DateIdeaResponse
     public DateTime? CompletedAt { get; init; }
     public DateTime CreatedAt { get; init; }
     public DateTime? UpdatedAt { get; init; }
+
+    // ── Rich fields ────────────────────────────────────────────────────────────
+    public DateVibeCategory? VibeCategory { get; init; }
+    public DateAtmosphere? Atmosphere { get; init; }
+    public DateConnectionCircle? ConnectionCircle { get; init; }
+    public DateBudgetTier? BudgetTier { get; init; }
+    public DateDurationBucket? DurationBucket { get; init; }
+    public DateTimeOfDay? TimeOfDay { get; init; }
+    public DateTravelDistance? TravelDistance { get; init; }
+    public bool IsSurpriseMode { get; init; }
+    public bool SyncToBucketList { get; init; }
 }

@@ -17,6 +17,8 @@
  *   POST   /api/dates/{id}/complete        → DateIdeaResponse
  *   DELETE /api/dates/{id}                 → 204
  *   POST   /api/dates/random               → DateIdeaResponse | 204
+ *   POST   /api/dates/spin                 → DateIdeaResponse | 204
+ *   GET    /api/dates/last-spun            → DateIdeaResponse | 204
  *   GET    /api/wishlist                   → WishlistItemResponse[]
  *   POST   /api/wishlist                   → WishlistItemResponse
  *   PATCH  /api/wishlist/{id}              → WishlistItemResponse
@@ -34,7 +36,11 @@ import {
   type CreateCalendarEventRequest,
   type CreateDateIdeaRequest,
   type DateIdeaResponse,
+  type DateInviteResponse,
+  type SendDateInviteRequest,
+  type RespondDateInviteRequest,
   type ImportantDateResponse,
+  type SpinDateIdeaRequest,
   type UpdateCalendarEventRequest,
   type UpdateDateIdeaRequest,
   type WishlistItemResponse,
@@ -272,6 +278,54 @@ export const togetherService = {
   /** A random, not-yet-completed date idea (204 → null on the backend). */
   getRandomDateIdea(): Promise<DateIdeaResponse | null> {
     return api.post<DateIdeaResponse | null>('/api/dates/random');
+  },
+
+  /**
+   * A filtered random date idea via POST /api/dates/spin. All filter fields are
+   * optional; omitted or null means "any". 204 from the server resolves to null.
+   */
+  spinDateIdea(request: SpinDateIdeaRequest): Promise<DateIdeaResponse | null> {
+    return api.post<DateIdeaResponse | null>('/api/dates/spin', request);
+  },
+
+  /** The most recently completed date idea for the relationship, or null (204). */
+  getLastSpunDateIdea(): Promise<DateIdeaResponse | null> {
+    return api.get<DateIdeaResponse | null>('/api/dates/last-spun');
+  },
+
+  /** Send a date invite to your partner. */
+  sendDateInvite(
+    request: SendDateInviteRequest,
+  ): Promise<DateInviteResponse> {
+    return api.post('/api/date-invites', request);
+  },
+
+  /** Get all date invites for the relationship. */
+  getDateInvites(): Promise<DateInviteResponse[]> {
+    return api.get('/api/date-invites');
+  },
+
+  /** Get the pending invite addressed to the current user (null / 204 if none). */
+  getPendingDateInvite(): Promise<DateInviteResponse | null> {
+    return api.get('/api/date-invites/pending');
+  },
+
+  /** Get a single invite by id. */
+  getDateInviteById(id: string): Promise<DateInviteResponse> {
+    return api.get(`/api/date-invites/${id}`);
+  },
+
+  /** Accept or request a reschedule. */
+  respondToDateInvite(
+    id: string,
+    request: RespondDateInviteRequest,
+  ): Promise<DateInviteResponse> {
+    return api.post(`/api/date-invites/${id}/respond`, request);
+  },
+
+  /** Cancel a pending invite (sender only). */
+  cancelDateInvite(id: string): Promise<DateInviteResponse> {
+    return api.post(`/api/date-invites/${id}/cancel`);
   },
 
   // ── Wishlist ────────────────────────────────────────────────────────────────

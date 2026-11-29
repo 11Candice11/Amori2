@@ -11,9 +11,11 @@
  *   GET  /api/users/me       -> UserResponse { id, name, email }   (requires Bearer token)
  */
 import { api, tokenStore } from '../api/client';
+import { logger } from '../../utils/logger';
 import type {
   AuthResponse,
   ChangePasswordRequest,
+  ForgotPasswordRequest,
   LoginRequest,
   RegisterRequest,
   UserResponse,
@@ -25,9 +27,16 @@ export const authService = {
    * so subsequent requests are authenticated and the session can be renewed.
    */
   async login(request: LoginRequest): Promise<AuthResponse> {
-    const result = await api.post<AuthResponse>('/api/auth/login', request);
-    tokenStore.setTokens(result.accessToken, result.refreshToken);
-    return result;
+    logger.log('Auth', `Login attempt for ${request.email}`);
+    try {
+      const result = await api.post<AuthResponse>('/api/auth/login', request);
+      tokenStore.setTokens(result.accessToken, result.refreshToken);
+      logger.log('Auth', 'Login succeeded — tokens stored');
+      return result;
+    } catch (err) {
+      logger.error('Auth', 'Login failed', err);
+      throw err;
+    }
   },
 
   /**
@@ -35,15 +44,23 @@ export const authService = {
    * so subsequent requests are authenticated and the session can be renewed.
    */
   async register(request: RegisterRequest): Promise<AuthResponse> {
-    const result = await api.post<AuthResponse>('/api/auth/register', request);
-    tokenStore.setTokens(result.accessToken, result.refreshToken);
-    return result;
+    logger.log('Auth', `Register attempt for ${request.email}`);
+    try {
+      const result = await api.post<AuthResponse>('/api/auth/register', request);
+      tokenStore.setTokens(result.accessToken, result.refreshToken);
+      logger.log('Auth', 'Register succeeded — tokens stored');
+      return result;
+    } catch (err) {
+      logger.error('Auth', 'Register failed', err);
+      throw err;
+    }
   },
 
   /**
    * Fetch the currently authenticated user. Requires a valid token.
    */
   getMe(): Promise<UserResponse> {
+    logger.log('Auth', 'Fetching /api/users/me');
     return api.get<UserResponse>('/api/users/me');
   },
 
@@ -56,6 +73,25 @@ export const authService = {
    */
   async changePassword(request: ChangePasswordRequest): Promise<void> {
     await api.patch('/api/users/me/password', request);
+  },
+
+  /**
+   * Send a randomly generated temporary password to the given email address.
+   * The backend looks up the account and emails the new password if found.
+   * Always resolves successfully from the client's perspective — the backend
+   * does not reveal whether the email exists (prevents account enumeration).
+   *
+   * Backend route: POST /api/auth/forgot-password (unauthenticated).
+   */
+  async forgotPassword(request: ForgotPasswordRequest): Promise<void> {
+    logger.log('Auth', `Forgot-password request for ${request.email}`);
+    try {
+      await api.post('/api/auth/forgot-password', request);
+      logger.log('Auth', 'Forgot-password request sent');
+    } catch (err) {
+      logger.error('Auth', 'Forgot-password request failed', err);
+      throw err;
+    }
   },
 
   /**

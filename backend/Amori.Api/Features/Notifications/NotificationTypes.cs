@@ -56,4 +56,18 @@ public static class NotificationTypes
     public const string PartnerLinkAccepted = "PartnerLinkAccepted";
     public const string PartnerLinkDeclined = "PartnerLinkDeclined";
     public const string PartnerUnlinked = "PartnerUnlinked";
+
+    // Date invite lifecycle.
+    /// <summary>Partner sent you a date invite.</summary>
+    public const string DateInviteReceived = "DateInviteReceived";
+    /// <summary>Partner accepted your date invite.</summary>
+    public const string DateInviteAccepted = "DateInviteAccepted";
+    /// <summary>Partner suggested a new time for your date invite.</summary>
+    public const string DateInviteRescheduled = "DateInviteRescheduled";
+    /// <summary>Your date has started — secret note reveal.</summary>
+    public const string DateInviteStartNote = "DateInviteStartNote";
+    /// <summary>Your date has started — playlist reveal.</summary>
+    public const string DateInviteStartPlaylist = "DateInviteStartPlaylist";
+    /// <summary>Your date has started (no note or playlist).</summary>
+    public const string DateInviteStarted = "DateInviteStarted";
 }

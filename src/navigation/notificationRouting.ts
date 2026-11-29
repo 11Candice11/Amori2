@@ -81,6 +81,28 @@ export const notificationRoutes: Required<PushHandlerCallbacks> = {
   /** Calendar event with a date ("YYYY-MM-DD") → that day's view. */
   onOpenCalendarEvent: (eventDate) =>
     go('Together', { screen: 'CalendarDay', params: { date: eventDate } }),
+  /** Date invite received/accepted/rescheduled → the invite receive screen.
+   * Reset the Together stack so TogetherHome sits cleanly underneath; without
+   * this, whatever was last open in the stack ends up behind the invite screen
+   * and becomes the back destination after the user acts. */
+  onOpenDateInvite: (inviteId: string) => {
+    if (!navigationRef.isReady()) return;
+    navigationRef.reset({
+      index: 0,
+      routes: [
+        {
+          name: 'Together',
+          state: {
+            index: 1,
+            routes: [
+              { name: 'TogetherHome' },
+              { name: 'DateInviteReceiveScreen', params: { inviteId } },
+            ],
+          },
+        },
+      ],
+    });
+  },
 };
 
 /**
