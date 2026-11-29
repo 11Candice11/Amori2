@@ -24,6 +24,17 @@ public sealed class DateIdea : BaseEntity
     public bool IsCompleted { get; set; }
     public DateTime? CompletedAt { get; set; }
 
+    // ── Rich-fields (optional tagging for the Date Planner experience) ──────
+    public DateVibeCategory? VibeCategory { get; set; }
+    public DateAtmosphere? Atmosphere { get; set; }
+    public DateConnectionCircle? ConnectionCircle { get; set; }
+    public DateBudgetTier? BudgetTier { get; set; }
+    public DateDurationBucket? DurationBucket { get; set; }
+    public DateTimeOfDay? TimeOfDay { get; set; }
+    public DateTravelDistance? TravelDistance { get; set; }
+    public bool IsSurpriseMode { get; set; }
+    public bool SyncToBucketList { get; set; }
+
     // Navigation
     public Relationship Relationship { get; set; } = null!;
     public User CreatedBy { get; set; } = null!;

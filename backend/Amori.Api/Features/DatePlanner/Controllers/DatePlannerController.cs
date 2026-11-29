@@ -60,12 +60,32 @@ public sealed class DatePlannerController(
     public IActionResult GetCategories() =>
         Ok(Enum.GetValues<DateCategory>().Select(c => new { value = c, name = c.ToString() }));
 
-    /// <summary>Return a random date idea from the relationship's list.</summary>
+    /// <summary>Return a random (unfiltered) date idea from the relationship's list.</summary>
     [HttpPost("random")]
     [ProducesResponseType(typeof(DateIdeaResponse), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetRandom(CancellationToken ct)
     {
         var result = await datePlannerService.GetRandomAsync(RequireUserId(), ct);
+        return result is null ? NoContent() : Ok(result);
+    }
+
+    /// <summary>Return a random date idea matching optional filters.</summary>
+    [HttpPost("spin")]
+    [ProducesResponseType(typeof(DateIdeaResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Spin([FromBody] SpinDateIdeaRequest req, CancellationToken ct)
+    {
+        var result = await datePlannerService.SpinAsync(RequireUserId(), req, ct);
+        return result is null ? NoContent() : Ok(result);
+    }
+
+    /// <summary>Return the most recently completed date idea for the relationship.</summary>
+    [HttpGet("last-spun")]
+    [ProducesResponseType(typeof(DateIdeaResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> GetLastSpun(CancellationToken ct)
+    {
+        var result = await datePlannerService.GetLastSpunAsync(RequireUserId(), ct);
         return result is null ? NoContent() : Ok(result);
     }
 }

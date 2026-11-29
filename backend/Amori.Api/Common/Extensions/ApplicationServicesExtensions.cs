@@ -26,6 +26,7 @@ using Amori.Api.Features.VoiceNotes.Services;
 using Amori.Api.Features.Wishlist.Services;
 using Amori.Api.Common.Middleware;
 using Amori.Api.Common.Time;
+using Amori.Api.Infrastructure.Email;
 using Amori.Api.Infrastructure.Notifications;
 using Amori.Api.Infrastructure.Relationships;
 
@@ -45,6 +46,7 @@ public static class ApplicationServicesExtensions
         {
             client.Timeout = TimeSpan.FromSeconds(10);
         });
+        services.AddScoped<IEmailService, SmtpEmailService>();
 
         // ── Auth ──────────────────────────────────────────────────────────────
         services.AddScoped<IAuthService, AuthService>();
@@ -94,6 +96,9 @@ public static class ApplicationServicesExtensions
 
         // ── Date Planner ──────────────────────────────────────────────────────
         services.AddScoped<IDatePlannerService, DatePlannerService>();
+        services.AddScoped<IDateInviteService, DateInviteService>();
+        // Background monitor: fires start-time push notifications for accepted date invites.
+        services.AddHostedService<DateInviteStartMonitor>();
 
         // ── BucketList ────────────────────────────────────────────────────────
         services.AddScoped<IBucketListService, BucketListService>();

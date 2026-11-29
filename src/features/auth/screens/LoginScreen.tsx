@@ -29,6 +29,7 @@ type Props = {
 };
 
 type Mode = 'login' | 'register';
+type ForgotState = 'idle' | 'sending' | 'sent';
 
 export function LoginScreen({ onLoginSuccess }: Props) {
   const [mode, setMode]         = useState<Mode>('login');
@@ -37,6 +38,7 @@ export function LoginScreen({ onLoginSuccess }: Props) {
   const [password, setPassword] = useState('');
   const [loading, setLoading]   = useState(false);
   const [error, setError]       = useState<string | null>(null);
+  const [forgotState, setForgotState] = useState<ForgotState>('idle');
   
   // Select a random background once at component mount
   const [backgroundImage] = useState(() => getSignInBackground());
@@ -78,6 +80,24 @@ export function LoginScreen({ onLoginSuccess }: Props) {
     }
   }, [isLogin, name, email, password, onLoginSuccess, mode]);
 
+  const handleForgotPassword = useCallback(async () => {
+    // Use whatever the user has typed in the email field; validate it first.
+    const validation = validateLogin({ email, password: 'placeholder' });
+    if (!validation.success) {
+      setError('Please enter your email address first.');
+      return;
+    }
+    setForgotState('sending');
+    setError(null);
+    try {
+      await authService.forgotPassword({ email: validation.data.email });
+    } catch {
+      // Intentionally swallow — the backend never reveals whether an account
+      // exists, so a network error looks the same to the user as success.
+    }
+    setForgotState('sent');
+  }, [email]);
+
   return (
     <ImageBackground
       source={backgroundImage}
@@ -113,7 +133,7 @@ export function LoginScreen({ onLoginSuccess }: Props) {
               <View style={styles.modeToggle}>
                 <Pressable
                   style={[styles.modeTab, isLogin && styles.modeTabActive]}
-                  onPress={() => { setMode('login'); setError(null); }}
+                  onPress={() => { setMode('login'); setError(null); setForgotState('idle'); }}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: isLogin }}
                 >
@@ -123,7 +143,7 @@ export function LoginScreen({ onLoginSuccess }: Props) {
                 </Pressable>
                 <Pressable
                   style={[styles.modeTab, !isLogin && styles.modeTabActive]}
-                  onPress={() => { setMode('register'); setError(null); }}
+                  onPress={() => { setMode('register'); setError(null); setForgotState('idle'); }}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: !isLogin }}
                 >
@@ -181,6 +201,26 @@ export function LoginScreen({ onLoginSuccess }: Props) {
                     accessibilityLabel="Password"
                   />
                 </View>
+
+                {isLogin && (
+                  forgotState === 'sent' ? (
+                    <Text style={styles.forgotSentText}>
+                      If that email is registered, a temporary password is on its way.
+                    </Text>
+                  ) : (
+                    <Pressable
+                      onPress={handleForgotPassword}
+                      disabled={forgotState === 'sending'}
+                      style={styles.forgotLink}
+                      accessibilityRole="button"
+                      accessibilityLabel="Forgot password"
+                    >
+                      <Text style={styles.forgotLinkText}>
+                        {forgotState === 'sending' ? 'Sending…' : 'Forgot password?'}
+                      </Text>
+                    </Pressable>
+                  )
+                )}
 
                 {error ? (
                   <Text style={styles.errorText}>{error}</Text>
@@ -319,5 +359,17 @@ const styles = StyleSheet.create({
   switchLinkText: {
     ...typography.body,
     color: colors.neutralMuted,
+  },
+  forgotLink: {
+    alignSelf: 'flex-end',
+  },
+  forgotLinkText: {
+    ...typography.bodySm,
+    color: colors.neutralMuted,
+  },
+  forgotSentText: {
+    ...typography.bodySm,
+    color: '#81C784',
+    textAlign: 'center',
   },
 });

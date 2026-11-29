@@ -8,8 +8,11 @@ import { CalendarDayScreen } from '../screens/CalendarDayScreen';
 import { AddCalendarEventScreen } from '../screens/AddCalendarEventScreen';
 import { WishlistScreen } from '../screens/WishlistScreen';
 import { AddWishlistItemScreen } from '../screens/AddWishlistItemScreen';
-import { DateIdeasScreen } from '../screens/DateIdeasScreen';
+import { DateIdeasDashboardScreen } from '../screens/DateIdeasDashboardScreen';
+import { DateWheelScreen } from '../screens/DateWheelScreen';
 import { AddDateIdeaScreen } from '../screens/AddDateIdeaScreen';
+import { PlanDateScreen } from '../screens/PlanDateScreen';
+import { DateInviteReceiveScreen } from '../screens/DateInviteReceiveScreen';
 import { ImportantDatesScreen } from '../screens/ImportantDatesScreen';
 import { MemoriesScreen } from '../../memories/screens/MemoriesScreen';
 import { MonthlyMemoriesScreen } from '../../memories/screens/MonthlyMemoriesScreen';
@@ -32,8 +35,13 @@ export function TogetherNavigator() {
       <Stack.Screen name="AddCalendarEvent" component={AddCalendarEventScreen} />
       <Stack.Screen name="Wishlist" component={WishlistScreen} />
       <Stack.Screen name="AddWishlistItem" component={AddWishlistItemScreen} />
-      <Stack.Screen name="DateIdeas" component={DateIdeasScreen} />
+      {/* DateIdeas now routes to the dashboard; the wheel is a sibling route */}
+      <Stack.Screen name="DateIdeas" component={DateIdeasDashboardScreen} />
+      <Stack.Screen name="DateIdeasDashboard" component={DateIdeasDashboardScreen} />
+      <Stack.Screen name="DateWheelScreen" component={DateWheelScreen} />
       <Stack.Screen name="AddDateIdea" component={AddDateIdeaScreen} />
+      <Stack.Screen name="PlanDateScreen" component={PlanDateScreen} />
+      <Stack.Screen name="DateInviteReceiveScreen" component={DateInviteReceiveScreen} />
       <Stack.Screen name="ImportantDates" component={ImportantDatesScreen} />
       <Stack.Screen name="Memories" component={MemoriesScreen} />
       <Stack.Screen name="MonthlyMemories" component={MonthlyMemoriesScreen} />

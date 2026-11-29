@@ -25,7 +25,13 @@ public sealed class DatePlannerService(
         Url = d.Url, Category = d.Category,
         Location = d.Location, EstimatedCost = d.EstimatedCost, DurationMinutes = d.DurationMinutes,
         Notes = d.Notes, IsFavorite = d.IsFavorite, IsCompleted = d.IsCompleted,
-        CompletedAt = d.CompletedAt, CreatedAt = d.CreatedAt, UpdatedAt = d.UpdatedAt
+        CompletedAt = d.CompletedAt, CreatedAt = d.CreatedAt, UpdatedAt = d.UpdatedAt,
+        // Rich fields
+        VibeCategory = d.VibeCategory, Atmosphere = d.Atmosphere,
+        ConnectionCircle = d.ConnectionCircle, BudgetTier = d.BudgetTier,
+        DurationBucket = d.DurationBucket, TimeOfDay = d.TimeOfDay,
+        TravelDistance = d.TravelDistance, IsSurpriseMode = d.IsSurpriseMode,
+        SyncToBucketList = d.SyncToBucketList,
     };
 
     private async Task<(Guid relId, DateIdea idea)> LoadAsync(Guid userId, Guid ideaId, CancellationToken ct)
@@ -68,7 +74,13 @@ public sealed class DatePlannerService(
             ImageKey = NullIfBlank(request.ImageKey), Url = NormalizeLink(request.Url),
             Category = request.Category, Location = NullIfBlank(request.Location),
             EstimatedCost = ValidMoney(request.EstimatedCost, "Estimated cost"), DurationMinutes = request.DurationMinutes,
-            Notes = request.Notes
+            Notes = request.Notes,
+            // Rich fields
+            VibeCategory = request.VibeCategory, Atmosphere = request.Atmosphere,
+            ConnectionCircle = request.ConnectionCircle, BudgetTier = request.BudgetTier,
+            DurationBucket = request.DurationBucket, TimeOfDay = request.TimeOfDay,
+            TravelDistance = request.TravelDistance, IsSurpriseMode = request.IsSurpriseMode,
+            SyncToBucketList = request.SyncToBucketList,
         };
         db.DateIdeas.Add(idea);
         await db.SaveChangesAsync(ct);
@@ -98,6 +110,17 @@ public sealed class DatePlannerService(
             idea.IsCompleted = request.IsCompleted.Value;
             idea.CompletedAt = request.IsCompleted.Value ? (idea.CompletedAt ?? DateTime.UtcNow) : null;
         }
+        // Rich fields
+        if (request.VibeCategory.HasValue) idea.VibeCategory = request.VibeCategory.Value;
+        if (request.Atmosphere.HasValue) idea.Atmosphere = request.Atmosphere.Value;
+        if (request.ConnectionCircle.HasValue) idea.ConnectionCircle = request.ConnectionCircle.Value;
+        if (request.BudgetTier.HasValue) idea.BudgetTier = request.BudgetTier.Value;
+        if (request.DurationBucket.HasValue) idea.DurationBucket = request.DurationBucket.Value;
+        if (request.TimeOfDay.HasValue) idea.TimeOfDay = request.TimeOfDay.Value;
+        if (request.TravelDistance.HasValue) idea.TravelDistance = request.TravelDistance.Value;
+        if (request.IsSurpriseMode.HasValue) idea.IsSurpriseMode = request.IsSurpriseMode.Value;
+        if (request.SyncToBucketList.HasValue) idea.SyncToBucketList = request.SyncToBucketList.Value;
+
         await db.SaveChangesAsync(ct);
         return Map(idea);
     }
@@ -128,5 +151,50 @@ public sealed class DatePlannerService(
             .ToListAsync(ct);
         if (ideas.Count == 0) return null;
         return Map(ideas[Random.Shared.Next(ideas.Count)]);
+    }
+
+    public async Task<DateIdeaResponse?> SpinAsync(Guid userId, SpinDateIdeaRequest request, CancellationToken ct = default)
+    {
+        var rel = await relAccess.GetUserRelationshipAsync(userId)
+            ?? throw new NotFoundException("You are not a member of any relationship.");
+
+        var query = db.DateIdeas.Include(d => d.CreatedBy)
+            .Where(d => d.RelationshipId == rel.Id);
+
+        if (request.ExcludeCompleted) query = query.Where(d => !d.IsCompleted);
+
+        // For each filter, an idea with a null value for that field is always
+        // included — only tagged ideas that explicitly don't match are excluded.
+        if (request.VibeCategory.HasValue)
+            query = query.Where(d => d.VibeCategory == null || (int)d.VibeCategory == request.VibeCategory.Value);
+        if (request.Atmosphere.HasValue)
+            query = query.Where(d => d.Atmosphere == null || (int)d.Atmosphere == request.Atmosphere.Value);
+        if (request.ConnectionCircle.HasValue)
+            query = query.Where(d => d.ConnectionCircle == null || (int)d.ConnectionCircle == request.ConnectionCircle.Value);
+        if (request.BudgetTier.HasValue)
+            query = query.Where(d => d.BudgetTier == null || (int)d.BudgetTier == request.BudgetTier.Value);
+        if (request.DurationBucket.HasValue)
+            query = query.Where(d => d.DurationBucket == null || (int)d.DurationBucket == request.DurationBucket.Value);
+        if (request.TimeOfDay.HasValue)
+            query = query.Where(d => d.TimeOfDay == null || (int)d.TimeOfDay == request.TimeOfDay.Value);
+        if (request.TravelDistance.HasValue)
+            query = query.Where(d => d.TravelDistance == null || (int)d.TravelDistance == request.TravelDistance.Value);
+
+        var ideas = await query.ToListAsync(ct);
+        if (ideas.Count == 0) return null;
+        return Map(ideas[Random.Shared.Next(ideas.Count)]);
+    }
+
+    public async Task<DateIdeaResponse?> GetLastSpunAsync(Guid userId, CancellationToken ct = default)
+    {
+        var rel = await relAccess.GetUserRelationshipAsync(userId)
+            ?? throw new NotFoundException("You are not a member of any relationship.");
+
+        var idea = await db.DateIdeas.Include(d => d.CreatedBy)
+            .Where(d => d.RelationshipId == rel.Id && d.IsCompleted && d.CompletedAt != null)
+            .OrderByDescending(d => d.CompletedAt)
+            .FirstOrDefaultAsync(ct);
+
+        return idea is null ? null : Map(idea);
     }
 }

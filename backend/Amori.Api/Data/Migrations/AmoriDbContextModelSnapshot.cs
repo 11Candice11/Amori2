@@ -424,6 +424,14 @@ namespace Amori.Api.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<int?>("Atmosphere")
+                        .HasColumnType("integer")
+                        .HasColumnName("atmosphere");
+
+                    b.Property<int?>("BudgetTier")
+                        .HasColumnType("integer")
+                        .HasColumnName("budget_tier");
+
                     b.Property<int>("Category")
                         .HasColumnType("integer")
                         .HasColumnName("category");
@@ -431,6 +439,10 @@ namespace Amori.Api.Data.Migrations
                     b.Property<DateTime?>("CompletedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("completed_at");
+
+                    b.Property<int?>("ConnectionCircle")
+                        .HasColumnType("integer")
+                        .HasColumnName("connection_circle");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -444,6 +456,10 @@ namespace Amori.Api.Data.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)")
                         .HasColumnName("description");
+
+                    b.Property<int?>("DurationBucket")
+                        .HasColumnType("integer")
+                        .HasColumnName("duration_bucket");
 
                     b.Property<int?>("DurationMinutes")
                         .HasColumnType("integer")
@@ -466,6 +482,12 @@ namespace Amori.Api.Data.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_favorite");
 
+                    b.Property<bool>("IsSurpriseMode")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_surprise_mode");
+
                     b.Property<string>("Location")
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)")
@@ -480,11 +502,25 @@ namespace Amori.Api.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("relationship_id");
 
+                    b.Property<bool>("SyncToBucketList")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("sync_to_bucket_list");
+
+                    b.Property<int?>("TimeOfDay")
+                        .HasColumnType("integer")
+                        .HasColumnName("time_of_day");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
                         .HasColumnName("title");
+
+                    b.Property<int?>("TravelDistance")
+                        .HasColumnType("integer")
+                        .HasColumnName("travel_distance");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -495,6 +531,10 @@ namespace Amori.Api.Data.Migrations
                         .HasColumnType("character varying(2048)")
                         .HasColumnName("url");
 
+                    b.Property<int?>("VibeCategory")
+                        .HasColumnType("integer")
+                        .HasColumnName("vibe_category");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedByUserId");
@@ -503,6 +543,90 @@ namespace Amori.Api.Data.Migrations
                         .HasDatabaseName("IX_date_ideas_relationship_id");
 
                     b.ToTable("date_ideas", (string)null);
+                });
+
+            modelBuilder.Entity("Amori.Api.Domain.Entities.DateInvite", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("CalendarEventId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("calendar_event_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("DateIdeaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("date_idea_id");
+
+                    b.Property<string>("PlaylistUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)")
+                        .HasColumnName("playlist_url");
+
+                    b.Property<Guid>("RecipientUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recipient_user_id");
+
+                    b.Property<Guid>("RelationshipId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("relationship_id");
+
+                    b.Property<string>("RescheduleMessage")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reschedule_message");
+
+                    b.Property<DateTime>("ScheduledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("scheduled_at");
+
+                    b.Property<string>("SecretNote")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("secret_note");
+
+                    b.Property<Guid>("SentByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sent_by_user_id");
+
+                    b.Property<bool>("StartNotificationSent")
+                        .HasColumnType("boolean")
+                        .HasColumnName("start_notification_sent");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime?>("SuggestedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("suggested_at");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DateIdeaId");
+
+                    b.HasIndex("RecipientUserId");
+
+                    b.HasIndex("RelationshipId")
+                        .HasDatabaseName("IX_date_invites_relationship_id");
+
+                    b.HasIndex("SentByUserId");
+
+                    b.HasIndex("Status", "ScheduledAt", "StartNotificationSent")
+                        .HasDatabaseName("IX_date_invites_monitor")
+                        .HasFilter("status = 2");
+
+                    b.ToTable("date_invites", (string)null);
                 });
 
             modelBuilder.Entity("Amori.Api.Domain.Entities.DeviceRegistration", b =>
@@ -3530,6 +3654,41 @@ namespace Amori.Api.Data.Migrations
                     b.Navigation("CreatedBy");
 
                     b.Navigation("Relationship");
+                });
+
+            modelBuilder.Entity("Amori.Api.Domain.Entities.DateInvite", b =>
+                {
+                    b.HasOne("Amori.Api.Domain.Entities.DateIdea", "DateIdea")
+                        .WithMany()
+                        .HasForeignKey("DateIdeaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Amori.Api.Domain.Entities.User", "Recipient")
+                        .WithMany()
+                        .HasForeignKey("RecipientUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Amori.Api.Domain.Entities.Relationship", "Relationship")
+                        .WithMany()
+                        .HasForeignKey("RelationshipId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Amori.Api.Domain.Entities.User", "SentBy")
+                        .WithMany()
+                        .HasForeignKey("SentByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("DateIdea");
+
+                    b.Navigation("Recipient");
+
+                    b.Navigation("Relationship");
+
+                    b.Navigation("SentBy");
                 });
 
             modelBuilder.Entity("Amori.Api.Domain.Entities.DeviceRegistration", b =>

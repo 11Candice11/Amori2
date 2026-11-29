@@ -60,6 +60,7 @@ public sealed class AmoriDbContext(DbContextOptions<AmoriDbContext> options) : D
 
     // Date Planner
     public DbSet<DateIdea> DateIdeas => Set<DateIdea>();
+    public DbSet<DateInvite> DateInvites => Set<DateInvite>();
 
     // Wishlist
     public DbSet<WishlistItem> WishlistItems => Set<WishlistItem>();

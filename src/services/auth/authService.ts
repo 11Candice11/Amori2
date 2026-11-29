@@ -15,6 +15,7 @@ import { logger } from '../../utils/logger';
 import type {
   AuthResponse,
   ChangePasswordRequest,
+  ForgotPasswordRequest,
   LoginRequest,
   RegisterRequest,
   UserResponse,
@@ -72,6 +73,25 @@ export const authService = {
    */
   async changePassword(request: ChangePasswordRequest): Promise<void> {
     await api.patch('/api/users/me/password', request);
+  },
+
+  /**
+   * Send a randomly generated temporary password to the given email address.
+   * The backend looks up the account and emails the new password if found.
+   * Always resolves successfully from the client's perspective — the backend
+   * does not reveal whether the email exists (prevents account enumeration).
+   *
+   * Backend route: POST /api/auth/forgot-password (unauthenticated).
+   */
+  async forgotPassword(request: ForgotPasswordRequest): Promise<void> {
+    logger.log('Auth', `Forgot-password request for ${request.email}`);
+    try {
+      await api.post('/api/auth/forgot-password', request);
+      logger.log('Auth', 'Forgot-password request sent');
+    } catch (err) {
+      logger.error('Auth', 'Forgot-password request failed', err);
+      throw err;
+    }
   },
 
   /**

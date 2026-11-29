@@ -36,4 +36,13 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
         await authService.LogoutAsync(request, ct);
         return NoContent();
     }
+
+    [HttpPost("forgot-password")]
+    [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request, CancellationToken ct)
+    {
+        await authService.ForgotPasswordAsync(request, ct);
+        return NoContent();
+    }
 }

@@ -29,6 +29,17 @@ public sealed class DateIdeaConfiguration : IEntityTypeConfiguration<DateIdea>
         builder.Property(d => d.CreatedAt).HasColumnName("created_at").IsRequired();
         builder.Property(d => d.UpdatedAt).HasColumnName("updated_at");
 
+        // ── Rich fields ───────────────────────────────────────────────────────
+        builder.Property(d => d.VibeCategory).HasColumnName("vibe_category");
+        builder.Property(d => d.Atmosphere).HasColumnName("atmosphere");
+        builder.Property(d => d.ConnectionCircle).HasColumnName("connection_circle");
+        builder.Property(d => d.BudgetTier).HasColumnName("budget_tier");
+        builder.Property(d => d.DurationBucket).HasColumnName("duration_bucket");
+        builder.Property(d => d.TimeOfDay).HasColumnName("time_of_day");
+        builder.Property(d => d.TravelDistance).HasColumnName("travel_distance");
+        builder.Property(d => d.IsSurpriseMode).HasColumnName("is_surprise_mode").IsRequired().HasDefaultValue(false);
+        builder.Property(d => d.SyncToBucketList).HasColumnName("sync_to_bucket_list").IsRequired().HasDefaultValue(false);
+
         builder.HasIndex(d => d.RelationshipId).HasDatabaseName("IX_date_ideas_relationship_id");
 
         builder.HasOne(d => d.Relationship)

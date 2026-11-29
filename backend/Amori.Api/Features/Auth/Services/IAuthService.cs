@@ -18,4 +18,11 @@ public interface IAuthService
 
     /// <summary>Revokes the supplied refresh token so the session can no longer be renewed.</summary>
     Task LogoutAsync(RefreshRequest request, CancellationToken ct = default);
+
+    /// <summary>
+    /// Resets the account password to a fixed temporary value and emails it to
+    /// the user. Always completes without error from the caller's perspective —
+    /// a non-existent email is silently ignored to prevent account enumeration.
+    /// </summary>
+    Task ForgotPasswordAsync(ForgotPasswordRequest request, CancellationToken ct = default);
 }

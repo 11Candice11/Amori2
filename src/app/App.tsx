@@ -30,6 +30,7 @@ import type { ThemePreference } from '../shared/theme';
 import { Banner, FeedbackOverlayHost } from '../shared/components/overlays';
 import { LoadingAnimation } from '../shared/components/screens';
 import { BadgeCatchUpHost } from '../features/vault/components/BadgeCatchUpHost';
+import { PendingInviteHost } from '../features/together/components/PendingInviteHost';
 import { NightModeBanner } from '../shared/components/NightModeBanner';
 import { nightModeStore, useNightMode } from '../shared/state/nightModeStore';
 import { offlineQueue } from '../services/offline/offlineQueue';
@@ -328,6 +329,8 @@ export default function App() {
         <Banner />
         {/* One-time "you've already earned N badges" catch-up after the update. */}
         <BadgeCatchUpHost />
+        {/* Check for pending date invites and show the scroll overlay. */}
+        <PendingInviteHost />
         {/* App-wide success/failure celebration, fired from create/save flows. */}
         <FeedbackOverlayHost />
       </ThemeProvider>

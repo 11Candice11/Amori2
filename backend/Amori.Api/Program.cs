@@ -17,6 +17,8 @@ builder.Services.Configure<AwsSettings>(
     builder.Configuration.GetSection(AwsSettings.SectionName));
 builder.Services.Configure<NotificationSettings>(
     builder.Configuration.GetSection(NotificationSettings.SectionName));
+builder.Services.Configure<EmailSettings>(
+    builder.Configuration.GetSection(EmailSettings.SectionName));
 
 // ── Core services ─────────────────────────────────────────────────────────────
 builder.Services
