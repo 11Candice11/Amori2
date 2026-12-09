@@ -699,6 +699,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
+    flexDirection: 'row',
+    gap: spacing.xs,
     // 3D beveled border
     borderTopWidth: 3,
     borderLeftWidth: 3,
@@ -716,6 +718,10 @@ const styles = StyleSheet.create({
   },
   addBtnPressed: {
     opacity: 0.7,
+  },
+  addIcon: {
+    width: 16,
+    height: 16,
   },
   addBtnText: {
     ...typography.bodySemiBold,

@@ -18,10 +18,8 @@ import { Animated, Image, Pressable, StyleSheet, Text, View } from 'react-native
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { colors, spacing, typography, layout } from '../../../shared/theme';
-import { colors, spacing, typography, layout } from '../../../shared/theme';
 import { useCountdown } from '../../splitting/hooks/useCountdown';
 import { getCardImage } from '../../../utils/cardSelector';
-import { getMoodIconSource } from '../../../utils/moodIcons';
 import { getMoodIconSource } from '../../../utils/moodIcons';
 import { ActionImageIcon } from '../../../shared/components/icons/AppIcons';
 import { useNotificationCount } from '../../../shared/state/notificationStore';

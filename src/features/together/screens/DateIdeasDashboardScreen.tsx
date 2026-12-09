@@ -635,7 +635,7 @@ export function DateIdeasDashboardScreen() {
           accessibilityRole="button"
           accessibilityLabel="Add a date idea"
         >
-          <Text style={styles.addBtnText}>+ Add Idea</Text>
+          <Image source={require('../../../../images/icons/add.png')} style={styles.addIcon} resizeMode="contain" /><Text style={styles.addBtnText}>Add Idea</Text>
         </Pressable>
       </View>
 
@@ -763,6 +763,13 @@ const styles = StyleSheet.create({
     borderColor: colors.gold,
     alignItems: 'center',
     paddingVertical: 14,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: spacing.xs,
+  },
+  addIcon: {
+    width: 16,
+    height: 16,
   },
   addBtnText: { ...typography.bodySemiBold, color: colors.gold, fontSize: 14 },
 

@@ -393,7 +393,12 @@ export function MonthlyMemoriesScreen() {
             accessibilityRole="button"
             accessibilityLabel={`Add a memory for ${monthName}`}
           >
-            <Text style={styles.addBtnText}>+ Add a memory for {monthName}</Text>
+            <Image
+              source={require('../../../../images/icons/add.png')}
+              style={styles.addIcon}
+              resizeMode="contain"
+            />
+            <Text style={styles.addBtnText}>Add a memory for {monthName}</Text>
           </Pressable>
 
           <View style={styles.bottomPadding} />
@@ -601,6 +606,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.ctaBackground,
+    flexDirection: 'row',
+    gap: spacing.xs,
+  },
+  addIcon: {
+    width: 16,
+    height: 16,
   },
   addBtnText: {
     ...typography.bodySemiBold,
