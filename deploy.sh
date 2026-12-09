@@ -35,7 +35,7 @@ deploy_api() {
   local skip_build=false
   [[ "${1:-}" == "--skip-build" ]] && skip_build=true
 
-  local SSH_HOST="${SSH_HOST:-16.16.78.1}"
+  local SSH_HOST="${SSH_HOST:-56.228.107.98}"
   local SSH_USER="${SSH_USER:-ubuntu}"
   local SSH_KEY="${SSH_KEY:-$HOME/.ssh/AmoriKey.pem}"
   local IMAGE_NAME="${IMAGE_NAME:-amori-api:latest}"

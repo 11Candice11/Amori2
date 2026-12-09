@@ -1,0 +1,106 @@
+name: Build Mobile Apps
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - run: npm ci
+
+      # google-services.json is gitignored, so CI recreates it from a repo secret.
+      - name: Write google-services.json
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
+            echo "::error::Repo secret GOOGLE_SERVICES_JSON is not set (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+
+      # Release build: the JS bundle is embedded in the APK, so it runs without
+      # Metro. (A debug APK loads its JS from a Metro dev server and won't start
+      # without one.) Release is signed with the debug keystore in
+      # android/app/build.gradle, which is fine for sideloading but not Play Store.
+      - name: Build release APK
+        run: cd android && ./gradlew assembleRelease
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+
+  build-ios:
+    name: Build iOS IPA
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install CocoaPods dependencies
+        run: |
+          cd ios
+          pod install
+
+      # Build the release archive. The JS bundle is embedded in the app by the
+      # Xcode build (similar to how Android embeds the bundle in assembleRelease).
+      # This creates an unsigned IPA suitable for sideloading with tools like
+      # AltStore, Xcode, or Apple Configurator.
+      - name: Build iOS archive
+        run: |
+          cd ios
+          xcodebuild \
+            -workspace Amori.xcworkspace \
+            -scheme Amori \
+            -configuration Release \
+            -archivePath "$PWD/build/Amori.xcarchive" \
+            -destination 'generic/platform=iOS' \
+            -allowProvisioningUpdates \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            archive
+
+      # Export as IPA without signing
+      - name: Export unsigned IPA
+        run: |
+          cd ios
+          
+          # Create a payload directory structure
+          mkdir -p build/Payload
+          
+          # Copy the .app bundle from archive to Payload
+          cp -r build/Amori.xcarchive/Products/Applications/Amori.app build/Payload/
+          
+          # Zip it into an IPA
+          cd build
+          zip -r Amori.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa
+          path: ios/build/Amori.ipa

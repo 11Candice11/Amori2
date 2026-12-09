@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CommonActions } from '@react-navigation/native';
 
 import { TAB_BAR_ROUTES, TAB_CONFIG } from '../../../navigation/types';
 import { colors, layout } from '../../theme';
@@ -39,7 +40,16 @@ export function BottomNavBar({ state, descriptors, navigation }: BottomNavBarPro
             });
 
             if (!isFocused && !event.defaultPrevented) {
-              navigation.navigate(route.name, route.params);
+              // When switching to a different tab, reset that tab's stack to show only
+              // its root screen. This ensures that tapping Together after navigating
+              // Home -> MonthlyMemories -> Home shows TogetherHome instead of MonthlyMemories.
+              navigation.dispatch({
+                ...CommonActions.reset({
+                  index: 0,
+                  routes: [{ name: route.name }],
+                }),
+                target: state.key,
+              });
             }
           };
 

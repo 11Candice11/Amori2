@@ -181,7 +181,7 @@ else is a hidden tab in `src/navigation/MainTabNavigator.tsx`.
 - Don't add permanent tests unless asked; temporary verification tests are fine if
   deleted afterwards.
 - **Deploy**: `./deploy.sh api` (repo root; `./deploy.sh all` also installs the iOS app) (~6–8 min; amd64 image built locally, shipped over
-  SSH with `~/.ssh/AmoriKey.pem` to `ubuntu@16.16.78.1`, Postgres runs in Docker on the same
+  SSH with `~/.ssh/AmoriKey.pem` to `ubuntu@56.228.107.98`, Postgres runs in Docker on the same
   box). Run it as a background process. **Back up first** — dumps go to `~/amori/backups/` on the
   server: `sudo docker exec amori-postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner' | gzip > ~/amori/backups/pre-deploy-<UTC>.sql.gz`.
   Check what will run with `dotnet ef migrations script <server's last migration>`; the server's
