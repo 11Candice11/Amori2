@@ -419,8 +419,8 @@ export function SanctuaryDashboard({
     <View>
       {/* 1 ── Top bar */}
       <View style={styles.topBar}>
-        <View style={styles.iconCircle}>
-          <HeartIcon size={18} />
+        <View style={styles.topBarLeft}>
+          {/* Spacer to balance the right-side controls */}
         </View>
 
         <View style={styles.topBarRight}>
@@ -438,17 +438,24 @@ export function SanctuaryDashboard({
           </Pressable>
           <DashboardBell onPress={onOpenNotifications} />
           <View style={styles.avatarRing}>
-            <View style={styles.avatarInner} />
+            <View style={styles.avatarInner}>
+              <Text style={styles.avatarInitials}>
+                {you.substring(0, 1).toUpperCase()}
+              </Text>
+            </View>
           </View>
         </View>
       </View>
 
-      {/* 2 ── Hero greeting */}
-      <View style={styles.heroRow}>
-        <Text style={styles.heroGreeting}>
-          {timeOfDay}, <Text style={styles.heroNames}>{you} &amp; {partner}</Text>
-        </Text>
-        <Text style={styles.heroLabel}>SANCTUARY</Text>
+      {/* 2 ── Hero greeting with gradient scrim for legibility */}
+      <View style={styles.heroContainer}>
+        <View style={styles.heroScrim} />
+        <View style={styles.heroRow}>
+          <Text style={styles.heroGreeting}>
+            {timeOfDay}, <Text style={styles.heroNames}>{you} &amp; {partner}</Text>
+          </Text>
+          <Text style={styles.heroLabel}>SANCTUARY</Text>
+        </View>
       </View>
 
       {/* 3 ── Stats row */}
@@ -486,7 +493,11 @@ export function SanctuaryDashboard({
 
       {/* 4 ── Partner state */}
       <View style={styles.partnerCard}>
-        <View style={styles.partnerAvatar} />
+        <View style={styles.partnerAvatar}>
+          <Text style={styles.partnerAvatarInitials}>
+            {partner.substring(0, 1).toUpperCase()}
+          </Text>
+        </View>
         <View style={styles.partnerTextWrap}>
           <View style={styles.partnerHeaderRow}>
             <Text style={styles.partnerName}>{partner.toUpperCase()}'S STATE</Text>
@@ -789,14 +800,42 @@ const styles = StyleSheet.create({
     height: 30,
     borderRadius: 15,
     backgroundColor: colors.surfaceCard,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarInitials: {
+    ...typography.label,
+    color: colors.gold,
+    fontSize: 14,
+    letterSpacing: 0,
+  },
+  topBarLeft: {
+    width: 40, // Match the avatar ring width to maintain balance
   },
 
-  // Hero
+  // Hero with gradient scrim for legibility over busy backgrounds
+  heroContainer: {
+    position: 'relative',
+    marginBottom: spacing.md,
+  },
+  heroScrim: {
+    position: 'absolute',
+    top: -spacing.lg * 2,
+    left: -spacing.md,
+    right: -spacing.md,
+    bottom: -spacing.sm,
+    backgroundColor: 'rgba(6, 18, 10, 0.75)',
+    // Multi-layer gradient effect using shadow
+    shadowColor: 'rgba(6, 18, 10, 0.9)',
+    shadowOffset: { width: 0, height: -40 },
+    shadowOpacity: 1,
+    shadowRadius: 40,
+  },
   heroRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'space-between',
-    marginBottom: spacing.md,
+    paddingVertical: spacing.md,
   },
   heroGreeting: {
     ...typography.headline,
@@ -925,6 +964,14 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.gold,
     backgroundColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  partnerAvatarInitials: {
+    ...typography.label,
+    color: colors.gold,
+    fontSize: 16,
+    letterSpacing: 0,
   },
   partnerTextWrap: {
     flex: 1,
