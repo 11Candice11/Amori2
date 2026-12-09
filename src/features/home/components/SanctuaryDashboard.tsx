@@ -20,6 +20,7 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { colors, spacing, typography } from '../../../shared/theme';
 import { useCountdown } from '../../splitting/hooks/useCountdown';
 import { getCardImage } from '../../../utils/cardSelector';
+import { getMoodIconSource } from '../../../utils/moodIcons';
 import { ActionImageIcon } from '../../../shared/components/icons/AppIcons';
 import { useNotificationCount } from '../../../shared/state/notificationStore';
 import { MonthlyMemoriesWidget } from '../../memories/components/MonthlyMemoriesWidget';
@@ -223,10 +224,14 @@ export type SanctuaryDashboardProps = {
   timeOfDay: string;
   /** Partner's mood label, e.g. "Content & Grounded". */
   partnerMoodLabel: string | null;
+  /** Partner's mood object for icon selection. */
+  partnerMood: { mood: string; feelings: string | null } | null;
   /** Relative time since the partner's check-in, e.g. "24m ago". */
   partnerUpdatedAgo: string | null;
   /** The current user's own mood label from today's check-in, if any. */
   userMoodLabel: string | null;
+  /** The current user's own mood object for icon selection. */
+  userMood: { mood: string; feelings: string | null } | null;
   /**
    * Whose active self-regulation ("space") window to show, or null when none.
    * 'self' = the current user started it; 'partner' = the partner did.
@@ -310,8 +315,10 @@ export function SanctuaryDashboard({
   daysTillAnniversary,
   timeOfDay,
   partnerMoodLabel,
+  partnerMood,
   partnerUpdatedAgo,
   userMoodLabel,
+  userMood,
   spaceWindowOwner,
   spaceWindowEndsAt,
   canControlSpaceWindow = false,
@@ -494,9 +501,12 @@ export function SanctuaryDashboard({
       {/* 4 ── Partner state */}
       <View style={styles.partnerCard}>
         <View style={styles.partnerAvatar}>
-          <Text style={styles.partnerAvatarInitials}>
-            {partner.substring(0, 1).toUpperCase()}
-          </Text>
+          <Image
+            source={getMoodIconSource(partnerMood)}
+            style={styles.partnerAvatarIcon}
+            resizeMode="contain"
+            accessibilityIgnoresInvertColors
+          />
         </View>
         <View style={styles.partnerTextWrap}>
           <View style={styles.partnerHeaderRow}>
@@ -643,7 +653,12 @@ export function SanctuaryDashboard({
           </Text>
         </View>
         <View style={styles.checkInIcon}>
-          <ActionImageIcon name="calendar" size={28} />
+          <Image
+            source={getMoodIconSource(userMood)}
+            style={styles.checkInIconImage}
+            resizeMode="contain"
+            accessibilityIgnoresInvertColors
+          />
         </View>
       </Pressable>
 
@@ -967,6 +982,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  partnerAvatarIcon: {
+    width: 32,
+    height: 32,
+  },
   partnerAvatarInitials: {
     ...typography.label,
     color: colors.gold,
@@ -1163,6 +1182,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     borderWidth: 1,
     borderColor: colors.border,
+  },
+  checkInIconImage: {
+    width: 32,
+    height: 32,
   },
 
   // Section headers

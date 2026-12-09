@@ -306,7 +306,7 @@ export function SharedCollections({
               {saving ? (
                 <ActivityIndicator color={colors.ctaText} size="small" />
               ) : (
-                <Text style={styles.saveBtnText}>Save</Text>
+                <Text style={styles.saveBtnText}>SAVE</Text>
               )}
             </Pressable>
           </View>
@@ -353,7 +353,7 @@ export function SharedCollections({
               {saving ? (
                 <ActivityIndicator color={colors.ctaText} size="small" />
               ) : (
-                <Text style={styles.saveBtnText}>Save</Text>
+                <Text style={styles.saveBtnText}>SAVE</Text>
               )}
             </Pressable>
           </View>

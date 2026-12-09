@@ -2,28 +2,24 @@
  * LevelProgressBar — displays the user's progress toward the next level.
  *
  * Shows:
- * - Current level badge with diamond icon
+ * - Current level badge with level icon
  * - Progress bar with current/next level info
  * - Points earned in current level vs. total needed for level
  */
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import Svg, { Polygon } from 'react-native-svg';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { colors, spacing, typography } from '../../../shared/theme';
 import { useUserLevel } from '../../../shared/state/userPointsStore';
 
-function DiamondIcon({ size = 20 }: { size?: number }) {
+function LevelIcon({ size = 20 }: { size?: number }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Polygon
-        points="12,2 22,12 12,22 2,12"
-        stroke={colors.gold}
-        strokeWidth={1.5}
-        fill="none"
-        strokeLinejoin="round"
-      />
-    </Svg>
+    <Image
+      source={require('../../../../../images/icons/level.png')}
+      style={{ width: size, height: size }}
+      resizeMode="contain"
+      accessibilityIgnoresInvertColors
+    />
   );
 }
 
@@ -36,7 +32,7 @@ export function LevelProgressBar() {
       {/* Level header */}
       <View style={styles.header}>
         <View style={styles.levelBadge}>
-          <DiamondIcon />
+          <LevelIcon />
           <Text style={styles.levelNumber}>{level}</Text>
         </View>
         <View style={styles.levelInfo}>
