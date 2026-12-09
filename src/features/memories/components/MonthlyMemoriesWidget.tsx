@@ -21,7 +21,7 @@ import React, { useMemo } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { colors, spacing, typography } from '../../../shared/theme';
+import { colors, spacing, typography, layout } from '../../../shared/theme';
 import { useMonthlyMemories, previewPhotoUrls } from '../hooks/useMonthlyMemories';
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
@@ -246,9 +246,9 @@ const styles = StyleSheet.create({
 
   card: {
     backgroundColor: colors.surfaceCard,
-    borderRadius: 16,
+    borderRadius: layout.cardRadius,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderHairline,
     padding: spacing.md,
   },
   pressed: {
@@ -293,7 +293,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: THUMB,
     height: THUMB,
-    borderRadius: 12,
+    borderRadius: layout.inputRadius,
     borderWidth: 2,
     borderColor: colors.surfaceCard,
     backgroundColor: colors.surface,
@@ -302,7 +302,7 @@ const styles = StyleSheet.create({
     position: 'relative',
     alignItems: 'center',
     justifyContent: 'center',
-    borderColor: colors.border,
+    borderColor: colors.borderHairline,
   },
 
   copy: {
