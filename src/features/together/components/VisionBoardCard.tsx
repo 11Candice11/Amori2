@@ -45,7 +45,7 @@ export function VisionBoardCard({ onOpen }: VisionBoardCardProps) {
             accessibilityRole="button"
             accessibilityLabel="Open our Vision Board"
           >
-            <Text style={styles.viewBtnText}>Open our vision</Text>
+            <Text style={styles.viewBtnText}>OPEN VISION BOARD</Text>
           </Pressable>
         </View>
       </Pressable>

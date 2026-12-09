@@ -13,4 +13,8 @@ export const layout = {
   tabBarHeight: 72,
   tabBarTopRadius: 20,
   tabIconSize: 24,
+  /** Standard corner radius for cards, main containers */
+  cardRadius: 16,
+  /** Standard corner radius for inputs, buttons, smaller elements */
+  inputRadius: 12,
 } as const;

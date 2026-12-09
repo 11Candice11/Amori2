@@ -156,7 +156,7 @@ export function ArtifactRevealModal({
             accessibilityLabel={saved ? 'Already saved to vault' : 'Save to vault'}
             android_ripple={{ color: 'rgba(139,111,58,0.15)' }}
           >
-            <Text style={styles.saveBtnText}>{saved ? '✓ Already in Vault' : 'Save to Vault'}</Text>
+            <Text style={styles.saveBtnText}>{saved ? '✓ ALREADY IN VAULT' : 'SAVE TO VAULT'}</Text>
           </Pressable>
 
           {/* Done — reachable bottom button that closes the card. */}

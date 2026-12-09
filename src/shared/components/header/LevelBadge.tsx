@@ -1,28 +1,24 @@
 /**
- * LevelBadge — displays the user's current level with a diamond icon in the header.
+ * LevelBadge — displays the user's current level with a level icon in the header.
  *
- * Shows a small diamond icon alongside the level number, styled to match
+ * Shows a small level icon alongside the level number, styled to match
  * the notification bell. Taps navigate to the profile to show gamification stats.
  */
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import Svg, { Polygon } from 'react-native-svg';
 
 import { colors, typography } from '../../theme';
 import { useUserLevel } from '../../state/userPointsStore';
 
-function DiamondIcon() {
+function LevelIcon() {
   return (
-    <Svg width={14} height={14} viewBox="0 0 24 24" fill="none">
-      <Polygon
-        points="12,2 22,12 12,22 2,12"
-        stroke={colors.gold}
-        strokeWidth={1.5}
-        fill="none"
-        strokeLinejoin="round"
-      />
-    </Svg>
+    <Image
+      source={require('../../../../images/icons/level.png')}
+      style={styles.icon}
+      resizeMode="contain"
+      accessibilityIgnoresInvertColors
+    />
   );
 }
 
@@ -53,7 +49,7 @@ export function LevelBadge({ onPress }: LevelBadgeProps) {
       android_ripple={{ color: 'rgba(139,111,58,0.15)', borderless: true }}
     >
       <View style={styles.content}>
-        <DiamondIcon />
+        <LevelIcon />
         <Text style={styles.level}>{level}</Text>
       </View>
     </Pressable>
@@ -70,6 +66,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
+  },
+  icon: {
+    width: 16,
+    height: 16,
   },
   level: {
     ...typography.bodySemiBold,

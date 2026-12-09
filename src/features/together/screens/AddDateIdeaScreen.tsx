@@ -336,7 +336,7 @@ export function AddDateIdeaScreen() {
             {saving ? (
               <ActivityIndicator color={colors.ctaText} size="small" />
             ) : (
-              <Text style={styles.saveTopBtnText}>Save</Text>
+              <Text style={styles.saveTopBtnText}>SAVE</Text>
             )}
           </Pressable>
         }
@@ -594,7 +594,7 @@ export function AddDateIdeaScreen() {
             {saving ? (
               <ActivityIndicator color={colors.ctaText} />
             ) : (
-              <Text style={styles.saveBtnText}>⊕ Save Date Idea to Wheel & List</Text>
+              <Text style={styles.saveBtnText}>⊕ SAVE DATE IDEA TO WHEEL & LIST</Text>
             )}
           </Pressable>
 

@@ -284,7 +284,7 @@ export function ImportantDatesScreen() {
                     {saving ? (
                       <ActivityIndicator color={colors.ctaText} size="small" />
                     ) : (
-                      <Text style={styles.saveBtnText}>Add date</Text>
+                      <Text style={styles.saveBtnText}>ADD DATE</Text>
                     )}
                   </View>
                 </Pressable>
