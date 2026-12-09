@@ -17,9 +17,10 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Animated, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
-import { colors, spacing, typography } from '../../../shared/theme';
+import { colors, spacing, typography, layout } from '../../../shared/theme';
 import { useCountdown } from '../../splitting/hooks/useCountdown';
 import { getCardImage } from '../../../utils/cardSelector';
+import { getMoodIconSource } from '../../../utils/moodIcons';
 import { ActionImageIcon } from '../../../shared/components/icons/AppIcons';
 import { useNotificationCount } from '../../../shared/state/notificationStore';
 import { MonthlyMemoriesWidget } from '../../memories/components/MonthlyMemoriesWidget';
@@ -116,25 +117,24 @@ function HeartIcon({ size = 20 }: { size?: number }) {
 function DashboardBell({ onPress }: { onPress?: () => void }) {
   const count = useNotificationCount();
   const hasUnread = count > 0;
-  const label = count > 99 ? '99+' : String(count);
 
   return (
     <Pressable
       onPress={onPress}
-      style={styles.iconCircle}
       hitSlop={8}
       accessibilityRole="button"
       accessibilityLabel={hasUnread ? `Notifications, ${count} unread` : 'Notifications'}
       android_ripple={{ color: 'rgba(139,111,58,0.15)', borderless: true }}
     >
-      <ActionImageIcon name="notifications" size={22} />
-      {hasUnread ? (
-        <View style={styles.bellBadge}>
-          <Text style={styles.bellBadgeText} numberOfLines={1}>
-            {label}
-          </Text>
-        </View>
-      ) : null}
+      <Image
+        source={
+          hasUnread
+            ? require('../../../../images/icons/notifications_unread.png')
+            : require('../../../../images/icons/notifications.png')
+        }
+        style={styles.bellIcon}
+        resizeMode="contain"
+      />
     </Pressable>
   );
 }
@@ -223,10 +223,14 @@ export type SanctuaryDashboardProps = {
   timeOfDay: string;
   /** Partner's mood label, e.g. "Content & Grounded". */
   partnerMoodLabel: string | null;
+  /** Partner's mood object for icon selection. */
+  partnerMood: { mood: string; feelings: string | null } | null;
   /** Relative time since the partner's check-in, e.g. "24m ago". */
   partnerUpdatedAgo: string | null;
   /** The current user's own mood label from today's check-in, if any. */
   userMoodLabel: string | null;
+  /** The current user's own mood object for icon selection. */
+  userMood: { mood: string; feelings: string | null } | null;
   /**
    * Whose active self-regulation ("space") window to show, or null when none.
    * 'self' = the current user started it; 'partner' = the partner did.
@@ -310,8 +314,10 @@ export function SanctuaryDashboard({
   daysTillAnniversary,
   timeOfDay,
   partnerMoodLabel,
+  partnerMood,
   partnerUpdatedAgo,
   userMoodLabel,
+  userMood,
   spaceWindowOwner,
   spaceWindowEndsAt,
   canControlSpaceWindow = false,
@@ -419,26 +425,18 @@ export function SanctuaryDashboard({
     <View>
       {/* 1 ── Top bar */}
       <View style={styles.topBar}>
-        <View style={styles.iconCircle}>
-          <HeartIcon size={18} />
+        <View style={styles.topBarLeft}>
+          {/* Spacer to balance the right-side controls */}
         </View>
 
         <View style={styles.topBarRight}>
-          {/* S.O.S — subtle round emergency button; low-key so it's there when
-              needed without dominating the sanctuary. */}
-          <Pressable
-            style={({ pressed }) => [styles.sosButton, pressed && styles.pressed]}
-            onPress={onSOS}
-            hitSlop={8}
-            android_ripple={{ color: 'rgba(179,64,64,0.2)', borderless: true }}
-            accessibilityRole="button"
-            accessibilityLabel="S.O.S emergency"
-          >
-            <ActionImageIcon name="sos" size={20} />
-          </Pressable>
           <DashboardBell onPress={onOpenNotifications} />
           <View style={styles.avatarRing}>
-            <View style={styles.avatarInner} />
+            <View style={styles.avatarInner}>
+              <Text style={styles.avatarInitials}>
+                {you.substring(0, 1).toUpperCase()}
+              </Text>
+            </View>
           </View>
         </View>
       </View>
@@ -486,7 +484,14 @@ export function SanctuaryDashboard({
 
       {/* 4 ── Partner state */}
       <View style={styles.partnerCard}>
-        <View style={styles.partnerAvatar} />
+        <View style={styles.partnerAvatar}>
+          <Image
+            source={getMoodIconSource(partnerMood)}
+            style={styles.partnerAvatarIcon}
+            resizeMode="contain"
+            accessibilityIgnoresInvertColors
+          />
+        </View>
         <View style={styles.partnerTextWrap}>
           <View style={styles.partnerHeaderRow}>
             <Text style={styles.partnerName}>{partner.toUpperCase()}'S STATE</Text>
@@ -632,7 +637,12 @@ export function SanctuaryDashboard({
           </Text>
         </View>
         <View style={styles.checkInIcon}>
-          <ActionImageIcon name="calendar" size={28} />
+          <Image
+            source={getMoodIconSource(userMood)}
+            style={styles.checkInIconImage}
+            resizeMode="contain"
+            accessibilityIgnoresInvertColors
+          />
         </View>
       </Pressable>
 
@@ -740,40 +750,17 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     marginBottom: spacing.lg,
   },
-  iconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceCard,
+  topBarLeft: {
+    width: 40, // Match the avatar ring width to maintain balance
   },
   topBarRight: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
   },
-  bellBadge: {
-    position: 'absolute',
-    top: -2,
-    right: -2,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    paddingHorizontal: 4,
-    backgroundColor: colors.emergency,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: colors.background,
-  },
-  bellBadgeText: {
-    ...typography.label,
-    color: colors.neutral,
-    fontSize: 10,
-    letterSpacing: 0,
+  bellIcon: {
+    width: 32,
+    height: 32,
   },
   avatarRing: {
     width: 40,
@@ -789,6 +776,14 @@ const styles = StyleSheet.create({
     height: 30,
     borderRadius: 15,
     backgroundColor: colors.surfaceCard,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarInitials: {
+    ...typography.label,
+    color: colors.gold,
+    fontSize: 14,
+    letterSpacing: 0,
   },
 
   // Hero
@@ -925,6 +920,12 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.gold,
     backgroundColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  partnerAvatarIcon: {
+    width: 32,
+    height: 32,
   },
   partnerTextWrap: {
     flex: 1,
@@ -1110,12 +1111,16 @@ const styles = StyleSheet.create({
   checkInIcon: {
     width: 44,
     height: 44,
-    borderRadius: 12,
+    borderRadius: layout.inputRadius,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderHairline,
+  },
+  checkInIconImage: {
+    width: 32,
+    height: 32,
   },
 
   // Section headers
@@ -1135,19 +1140,6 @@ const styles = StyleSheet.create({
     ...typography.bodySm,
     color: colors.gold,
     fontSize: 12,
-  },
-
-  // S.O.S — subtle round emergency button in the top bar. Soft translucent
-  // emergency tint so it's discoverable without shouting for attention.
-  sosButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(179,64,64,0.35)',
-    backgroundColor: colors.emergencyBg,
   },
 
   // Attunement grid

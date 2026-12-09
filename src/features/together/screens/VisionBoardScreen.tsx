@@ -249,7 +249,12 @@ export function VisionBoardScreen() {
             accessibilityRole="button"
             accessibilityLabel="Add to our vision"
           >
-            <Text style={styles.addBtnText}>+ Add Vision</Text>
+            <Image
+              source={require('../../../../images/icons/add.png')}
+              style={styles.addIcon}
+              resizeMode="contain"
+            />
+            <Text style={styles.addBtnText}>Add Vision</Text>
           </Pressable>
           <Pressable
             style={({ pressed }) => [styles.addDreamBtn, pressed && styles.pressed]}
@@ -446,6 +451,13 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     paddingVertical: 12,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: spacing.xs,
+  },
+  addIcon: {
+    width: 16,
+    height: 16,
   },
   addBtnText: {
     ...typography.bodySemiBold,

@@ -457,7 +457,12 @@ export function DateIdeasScreen() {
                   accessibilityRole="button"
                   accessibilityLabel="Add a date idea"
                 >
-                  <Text style={styles.addBtnText}>+ Add a Date Idea</Text>
+                  <Image
+                    source={require('../../../../images/icons/add.png')}
+                    style={styles.addIcon}
+                    resizeMode="contain"
+                  />
+                  <Text style={styles.addBtnText}>Add a Date Idea</Text>
                 </Pressable>
                 <View style={styles.preferencesLink}>
                   <SupportPreferencesLink

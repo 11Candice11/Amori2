@@ -414,7 +414,12 @@ export function DateWheelScreen() {
               accessibilityRole="button"
               accessibilityLabel="Add a date idea"
             >
-              <Text style={styles.addIdeaBtnText}>+ Add a Date Idea</Text>
+              <Image
+                source={require('../../../../images/icons/add.png')}
+                style={styles.addIcon}
+                resizeMode="contain"
+              />
+              <Text style={styles.addIdeaBtnText}>Add a Date Idea</Text>
             </Pressable>
           </View>
         ) : (
@@ -578,6 +583,13 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  addIcon: {
+    width: 16,
+    height: 16,
   },
   addIdeaBtnText: { ...typography.bodySemiBold, color: colors.ctaText, fontSize: 13 },
 

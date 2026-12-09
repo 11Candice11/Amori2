@@ -365,8 +365,10 @@ export function HomeScreen() {
             daysTillAnniversary={anniversaryDays}
             timeOfDay={timeOfDay}
             partnerMoodLabel={partnerMoodLabel}
+            partnerMood={dashboard.partnerMood}
             partnerUpdatedAgo={partnerUpdatedAgo}
             userMoodLabel={userMoodLabel}
+            userMood={dashboard.currentMood}
             spaceWindowOwner={dashboard.spaceWindow?.owner ?? null}
             spaceWindowEndsAt={dashboard.spaceWindow?.spaceEndsAt ?? null}
             canControlSpaceWindow={Boolean(spaceSessionId)}
