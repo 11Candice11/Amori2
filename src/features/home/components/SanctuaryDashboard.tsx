@@ -18,8 +18,10 @@ import { Animated, Image, Pressable, StyleSheet, Text, View } from 'react-native
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { colors, spacing, typography, layout } from '../../../shared/theme';
+import { colors, spacing, typography, layout } from '../../../shared/theme';
 import { useCountdown } from '../../splitting/hooks/useCountdown';
 import { getCardImage } from '../../../utils/cardSelector';
+import { getMoodIconSource } from '../../../utils/moodIcons';
 import { getMoodIconSource } from '../../../utils/moodIcons';
 import { ActionImageIcon } from '../../../shared/components/icons/AppIcons';
 import { useNotificationCount } from '../../../shared/state/notificationStore';
@@ -441,12 +443,16 @@ export function SanctuaryDashboard({
         </View>
       </View>
 
-      {/* 2 ── Hero greeting */}
-      <View style={styles.heroRow}>
-        <Text style={styles.heroGreeting}>
-          {timeOfDay}, <Text style={styles.heroNames}>{you} &amp; {partner}</Text>
-        </Text>
-        <Text style={styles.heroLabel}>SANCTUARY</Text>
+      {/* 2 ── Hero greeting with radial emerald glow */}
+      <View style={styles.heroContainer}>
+        <View style={styles.heroGlow} />
+        <View style={styles.heroScrim} />
+        <View style={styles.heroRow}>
+          <Text style={styles.heroGreeting}>
+            {timeOfDay}, <Text style={styles.heroNames}>{you} &amp; {partner}</Text>
+          </Text>
+          <Text style={styles.heroLabel}>SANCTUARY</Text>
+        </View>
       </View>
 
       {/* 3 ── Stats row */}
@@ -753,6 +759,16 @@ const styles = StyleSheet.create({
   topBarLeft: {
     width: 40, // Match the avatar ring width to maintain balance
   },
+  iconCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    backgroundColor: colors.surfaceCard,
+  },
   topBarRight: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -784,14 +800,43 @@ const styles = StyleSheet.create({
     color: colors.gold,
     fontSize: 14,
     letterSpacing: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
-  // Hero
+  // Hero with radial emerald glow behind the greeting
+  heroContainer: {
+    position: 'relative',
+    marginBottom: spacing.md,
+    overflow: 'visible',
+  },
+  heroGlow: {
+    position: 'absolute',
+    top: -60,
+    left: '50%',
+    marginLeft: -150,
+    width: 300,
+    height: 200,
+    borderRadius: 150,
+    backgroundColor: colors.emeraldMid,
+    opacity: 0.4,
+  },
+  heroScrim: {
+    position: 'absolute',
+    top: -spacing.lg * 2,
+    left: -spacing.md,
+    right: -spacing.md,
+    bottom: -spacing.sm,
+    // Soft emerald-to-black gradient
+    backgroundColor: colors.emeraldDeep,
+    opacity: 0.85,
+  },
   heroRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'space-between',
-    marginBottom: spacing.md,
+    paddingVertical: spacing.md,
+    zIndex: 1,
   },
   heroGreeting: {
     ...typography.headline,
@@ -816,9 +861,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.surfaceCard,
-    borderRadius: 16,
+    borderRadius: layout.cardRadius,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderHairline,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.lg,
     marginBottom: spacing.md,
@@ -835,9 +880,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.surfaceCard,
-    borderRadius: 16,
+    borderRadius: layout.cardRadius,
     borderWidth: 1,
-    borderColor: colors.gold,
+    borderColor: colors.borderHairline,
     padding: spacing.md,
     marginBottom: spacing.md,
     gap: spacing.md,
@@ -855,7 +900,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderHairline,
     backgroundColor: colors.surface,
   },
   weekCardText: { flex: 1 },
@@ -891,7 +936,7 @@ const styles = StyleSheet.create({
   statDivider: {
     width: StyleSheet.hairlineWidth,
     alignSelf: 'stretch',
-    backgroundColor: colors.border,
+    backgroundColor: colors.borderHairline,
     marginHorizontal: spacing.md,
   },
 
@@ -901,9 +946,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     backgroundColor: colors.surfaceCard,
-    borderRadius: 16,
+    borderRadius: layout.cardRadius,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderHairline,
     padding: spacing.md,
     marginBottom: spacing.md,
     // Subtle 3D depth
@@ -926,6 +971,12 @@ const styles = StyleSheet.create({
   partnerAvatarIcon: {
     width: 32,
     height: 32,
+  },
+  partnerAvatarInitials: {
+    ...typography.label,
+    color: colors.gold,
+    fontSize: 16,
+    letterSpacing: 0,
   },
   partnerTextWrap: {
     flex: 1,
@@ -960,9 +1011,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     backgroundColor: 'rgba(139,111,58,0.1)',
-    borderRadius: 16,
+    borderRadius: layout.cardRadius,
     borderWidth: 1,
-    borderColor: 'rgba(139,111,58,0.3)',
+    borderColor: 'rgba(139,111,58,0.22)',
     padding: spacing.md,
     // Extra right padding so content never sits under the "×" close button.
     paddingRight: spacing.lg + spacing.md,
@@ -984,7 +1035,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     paddingHorizontal: spacing.md,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: layout.inputRadius,
     borderWidth: 1,
     borderColor: colors.gold,
     backgroundColor: 'rgba(139,111,58,0.14)',
@@ -1008,20 +1059,20 @@ const styles = StyleSheet.create({
   reconnectBtn: {
     paddingHorizontal: spacing.md,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: layout.inputRadius,
     borderWidth: 1,
-    borderColor: colors.gold,
+    borderColor: colors.borderHairline,
     backgroundColor: 'rgba(139,111,58,0.14)',
     // 3D gold shadow
     shadowColor: colors.gold,
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
+    shadowOpacity: 0.15,
     shadowRadius: 4,
     elevation: 2,
   },
   reconnectBtnPrimary: {
     backgroundColor: 'rgba(139,111,58,0.24)',
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.2,
     elevation: 3,
   },
   reconnectBtnSent: {
@@ -1036,7 +1087,7 @@ const styles = StyleSheet.create({
   reconnectExtendBtn: {
     paddingHorizontal: spacing.md,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: layout.inputRadius,
   },
   reconnectExtendText: {
     ...typography.label,
@@ -1066,17 +1117,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     backgroundColor: colors.surfaceCard,
-    borderRadius: 16,
+    borderRadius: layout.cardRadius,
     borderWidth: 1,
-    borderColor: colors.gold,
+    borderColor: colors.borderHairline,
     padding: spacing.md,
     marginBottom: spacing.lg,
     // Subtle 3D effect
     shadowColor: colors.gold,
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.1,
     shadowRadius: 4,
-    elevation: 3,
+    elevation: 2,
   },
   checkInTextWrap: {
     flex: 1,
@@ -1142,6 +1193,19 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
 
+  // S.O.S — subtle round emergency button in the top bar. Soft translucent
+  // emergency tint so it's discoverable without shouting for attention.
+  sosButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(179,64,64,0.22)',
+    backgroundColor: colors.emergencyBg,
+  },
+
   // Attunement grid
   attGrid: {
     marginBottom: spacing.lg,
@@ -1170,17 +1234,17 @@ const styles = StyleSheet.create({
   // Daily artifact
   artifactCard: {
     backgroundColor: colors.surfaceCard,
-    borderRadius: 18,
+    borderRadius: layout.cardRadius,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderHairline,
     padding: spacing.lg,
     alignItems: 'center',
     // Prominent 3D effect for the special artifact
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.15,
     shadowRadius: 6,
-    elevation: 4,
+    elevation: 3,
   },
   artifactBadge: {
     paddingHorizontal: 12,
@@ -1188,7 +1252,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderHairline,
     marginBottom: spacing.md,
   },
   artifactBadgeText: {
@@ -1249,7 +1313,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     alignSelf: 'stretch',
     backgroundColor: colors.ctaBackground,
-    borderRadius: 14,
+    borderRadius: layout.inputRadius,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.lg,
     minWidth: 180,

@@ -5,7 +5,7 @@
  * the bottom navigation tabs and the dashboard Attunement cards. Unlike the
  * line-glyph SVGs in TabIcons.tsx, these are full-colour images with their own
  * frame and background baked in, so they are NOT tinted — active/inactive state
- * is conveyed with opacity instead of colour.
+ * is conveyed by swapping between normal and _focus variants.
  */
 import React from 'react';
 import { Image, StyleSheet, type ImageSourcePropType } from 'react-native';
@@ -19,6 +19,15 @@ export const TAB_ICON_SOURCES = {
   Together: require('../../../../images/icons/together.png'),
   Desk: require('../../../../images/icons/desk.png'),
   Profile: require('../../../../images/icons/settings.png'),
+} satisfies Record<string, ImageSourcePropType>;
+
+/** Bottom-nav tab art for focused/active state. */
+export const TAB_ICON_SOURCES_FOCUS = {
+  Home: require('../../../../images/icons/home_focus.png'),
+  CheckIn: require('../../../../images/icons/checkin_focus.png'),
+  Together: require('../../../../images/icons/together_focus.png'),
+  Desk: require('../../../../images/icons/desk_focus.png'),
+  Profile: require('../../../../images/icons/settings_focus.png'),
 } satisfies Record<string, ImageSourcePropType>;
 
 export type TabIconName = keyof typeof TAB_ICON_SOURCES;
@@ -50,17 +59,17 @@ type TabImageIconProps = {
 };
 
 /**
- * Bottom-nav icon. The art already carries its own gold frame, so we just
- * round the corners to match and dim inactive tabs.
+ * Bottom-nav icon. Uses _focus variant when active, normal variant when inactive.
  */
 export function TabImageIcon({ name, size = 26, active = false }: TabImageIconProps) {
+  const source = active ? TAB_ICON_SOURCES_FOCUS[name] : TAB_ICON_SOURCES[name];
+  
   return (
     <Image
-      source={TAB_ICON_SOURCES[name]}
+      source={source}
       style={[
         styles.tabIcon,
         { width: size, height: size, borderRadius: size * 0.28 },
-        active ? styles.active : styles.inactive,
       ]}
       resizeMode="contain"
       accessibilityIgnoresInvertColors
@@ -88,10 +97,4 @@ export function ActionImageIcon({ name, size = 40 }: ActionImageIconProps) {
 const styles = StyleSheet.create({
   tabIcon: {},
   actionIcon: {},
-  active: {
-    opacity: 1,
-  },
-  inactive: {
-    opacity: 0.45,
-  },
 });

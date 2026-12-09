@@ -12,14 +12,22 @@ Amori is a sanctuary for you and your partner — a secure space to connect emot
 
 #### Option 1: Download from GitHub (Recommended)
 
-1. Go to the [latest release](../../releases/latest) or [Actions tab](../../actions/workflows/build-mobile-apps.yml)
-2. Download the **android-apk** artifact
-3. Extract the ZIP file to get `app-release.apk`
-4. Transfer the APK to your Android device
-5. Open the APK file on your device
+1. **On your Android device**, open a browser and go to the [latest release](../../releases/latest) or [Actions tab](../../actions/workflows/build-mobile-apps.yml)
+   - **Important**: You must be **signed in to GitHub** in your browser to download artifacts
+2. Download the **android-apk** artifact (it will download as a ZIP file)
+3. Open your **Files** app or **Downloads** folder
+4. Tap the ZIP file to extract it, then find `app-release.apk`
+5. Tap the APK file to install
 6. If prompted, allow installation from unknown sources:
    - **Settings** → **Security** → Enable **Unknown Sources** (or **Install unknown apps**)
+   - Or tap **Settings** in the prompt to allow installation from your browser
 7. Tap **Install**
+
+**Tip**: If you have trouble downloading on your device, you can download on your computer and transfer the APK via:
+- USB cable
+- Email it to yourself
+- Google Drive / Dropbox
+- AirDrop (if sharing with Mac)
 
 #### Option 2: Build from Source
 
