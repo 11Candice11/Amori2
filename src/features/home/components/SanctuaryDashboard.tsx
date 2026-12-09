@@ -17,7 +17,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Animated, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
-import { colors, spacing, typography } from '../../../shared/theme';
+import { colors, spacing, typography, layout } from '../../../shared/theme';
 import { useCountdown } from '../../splitting/hooks/useCountdown';
 import { getCardImage } from '../../../utils/cardSelector';
 import { getMoodIconSource } from '../../../utils/moodIcons';
@@ -454,8 +454,9 @@ export function SanctuaryDashboard({
         </View>
       </View>
 
-      {/* 2 ── Hero greeting with gradient scrim for legibility */}
+      {/* 2 ── Hero greeting with radial emerald glow */}
       <View style={styles.heroContainer}>
+        <View style={styles.heroGlow} />
         <View style={styles.heroScrim} />
         <View style={styles.heroRow}>
           <Text style={styles.heroGreeting}>
@@ -773,7 +774,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderHairline,
     backgroundColor: colors.surfaceCard,
   },
   topBarRight: {
@@ -828,10 +829,22 @@ const styles = StyleSheet.create({
     width: 40, // Match the avatar ring width to maintain balance
   },
 
-  // Hero with gradient scrim for legibility over busy backgrounds
+  // Hero with radial emerald glow behind the greeting
   heroContainer: {
     position: 'relative',
     marginBottom: spacing.md,
+    overflow: 'visible',
+  },
+  heroGlow: {
+    position: 'absolute',
+    top: -60,
+    left: '50%',
+    marginLeft: -150,
+    width: 300,
+    height: 200,
+    borderRadius: 150,
+    backgroundColor: colors.emeraldMid,
+    opacity: 0.4,
   },
   heroScrim: {
     position: 'absolute',
@@ -839,18 +852,16 @@ const styles = StyleSheet.create({
     left: -spacing.md,
     right: -spacing.md,
     bottom: -spacing.sm,
-    backgroundColor: 'rgba(6, 18, 10, 0.75)',
-    // Multi-layer gradient effect using shadow
-    shadowColor: 'rgba(6, 18, 10, 0.9)',
-    shadowOffset: { width: 0, height: -40 },
-    shadowOpacity: 1,
-    shadowRadius: 40,
+    // Soft emerald-to-black gradient
+    backgroundColor: colors.emeraldDeep,
+    opacity: 0.85,
   },
   heroRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'space-between',
     paddingVertical: spacing.md,
+    zIndex: 1,
   },
   heroGreeting: {
     ...typography.headline,
@@ -875,9 +886,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.surfaceCard,
-    borderRadius: 16,
+    borderRadius: layout.cardRadius,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderHairline,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.lg,
     marginBottom: spacing.md,
@@ -894,9 +905,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.surfaceCard,
-    borderRadius: 16,
+    borderRadius: layout.cardRadius,
     borderWidth: 1,
-    borderColor: colors.gold,
+    borderColor: colors.borderHairline,
     padding: spacing.md,
     marginBottom: spacing.md,
     gap: spacing.md,
@@ -914,7 +925,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderHairline,
     backgroundColor: colors.surface,
   },
   weekCardText: { flex: 1 },
@@ -950,7 +961,7 @@ const styles = StyleSheet.create({
   statDivider: {
     width: StyleSheet.hairlineWidth,
     alignSelf: 'stretch',
-    backgroundColor: colors.border,
+    backgroundColor: colors.borderHairline,
     marginHorizontal: spacing.md,
   },
 
@@ -960,9 +971,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     backgroundColor: colors.surfaceCard,
-    borderRadius: 16,
+    borderRadius: layout.cardRadius,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderHairline,
     padding: spacing.md,
     marginBottom: spacing.md,
     // Subtle 3D depth
@@ -1025,9 +1036,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     backgroundColor: 'rgba(139,111,58,0.1)',
-    borderRadius: 16,
+    borderRadius: layout.cardRadius,
     borderWidth: 1,
-    borderColor: 'rgba(139,111,58,0.3)',
+    borderColor: 'rgba(139,111,58,0.22)',
     padding: spacing.md,
     // Extra right padding so content never sits under the "×" close button.
     paddingRight: spacing.lg + spacing.md,
@@ -1049,7 +1060,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     paddingHorizontal: spacing.md,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: layout.inputRadius,
     borderWidth: 1,
     borderColor: colors.gold,
     backgroundColor: 'rgba(139,111,58,0.14)',
@@ -1073,20 +1084,20 @@ const styles = StyleSheet.create({
   reconnectBtn: {
     paddingHorizontal: spacing.md,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: layout.inputRadius,
     borderWidth: 1,
-    borderColor: colors.gold,
+    borderColor: colors.borderHairline,
     backgroundColor: 'rgba(139,111,58,0.14)',
     // 3D gold shadow
     shadowColor: colors.gold,
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
+    shadowOpacity: 0.15,
     shadowRadius: 4,
     elevation: 2,
   },
   reconnectBtnPrimary: {
     backgroundColor: 'rgba(139,111,58,0.24)',
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.2,
     elevation: 3,
   },
   reconnectBtnSent: {
@@ -1101,7 +1112,7 @@ const styles = StyleSheet.create({
   reconnectExtendBtn: {
     paddingHorizontal: spacing.md,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: layout.inputRadius,
   },
   reconnectExtendText: {
     ...typography.label,
@@ -1131,17 +1142,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     backgroundColor: colors.surfaceCard,
-    borderRadius: 16,
+    borderRadius: layout.cardRadius,
     borderWidth: 1,
-    borderColor: colors.gold,
+    borderColor: colors.borderHairline,
     padding: spacing.md,
     marginBottom: spacing.lg,
     // Subtle 3D effect
     shadowColor: colors.gold,
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.1,
     shadowRadius: 4,
-    elevation: 3,
+    elevation: 2,
   },
   checkInTextWrap: {
     flex: 1,
@@ -1176,12 +1187,12 @@ const styles = StyleSheet.create({
   checkInIcon: {
     width: 44,
     height: 44,
-    borderRadius: 12,
+    borderRadius: layout.inputRadius,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderHairline,
   },
   checkInIconImage: {
     width: 32,
@@ -1216,7 +1227,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(179,64,64,0.35)',
+    borderColor: 'rgba(179,64,64,0.22)',
     backgroundColor: colors.emergencyBg,
   },
 
@@ -1248,17 +1259,17 @@ const styles = StyleSheet.create({
   // Daily artifact
   artifactCard: {
     backgroundColor: colors.surfaceCard,
-    borderRadius: 18,
+    borderRadius: layout.cardRadius,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderHairline,
     padding: spacing.lg,
     alignItems: 'center',
     // Prominent 3D effect for the special artifact
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.15,
     shadowRadius: 6,
-    elevation: 4,
+    elevation: 3,
   },
   artifactBadge: {
     paddingHorizontal: 12,
@@ -1266,7 +1277,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderHairline,
     marginBottom: spacing.md,
   },
   artifactBadgeText: {
@@ -1327,7 +1338,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     alignSelf: 'stretch',
     backgroundColor: colors.ctaBackground,
-    borderRadius: 14,
+    borderRadius: layout.inputRadius,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.lg,
     minWidth: 180,
