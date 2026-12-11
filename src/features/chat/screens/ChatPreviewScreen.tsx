@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -146,7 +147,14 @@ export function ChatPreviewScreen() {
           {sending ? (
             <ActivityIndicator color={colors.ctaText} />
           ) : (
-            <Text style={styles.ctaText}>Send to partner</Text>
+            <>
+              <Image
+                source={require('../../../../images/icons/send.png')}
+                style={styles.sendIcon}
+                resizeMode="contain"
+              />
+              <Text style={styles.ctaText}>Send to partner</Text>
+            </>
           )}
         </Pressable>
         <View style={styles.secondaryRow}>
@@ -202,8 +210,15 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     paddingVertical: spacing.md,
     alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: spacing.xs,
   },
   ctaDisabled: { opacity: 0.6 },
+  sendIcon: {
+    width: 18,
+    height: 18,
+  },
   ctaText: { ...typography.bodySemiBold, color: colors.ctaText },
   secondaryRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
   secondary: {

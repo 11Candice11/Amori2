@@ -11,7 +11,7 @@
  * taps bubble up to the screen.
  */
 import React, { useMemo } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { colors, spacing, typography } from '../../../shared/theme';
@@ -32,25 +32,31 @@ const MONTH_NAMES = [
 
 function ChevronLeft() {
   return (
-    <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
-      <Path d="M15 6l-6 6 6 6" stroke={colors.neutralMuted} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
-    </Svg>
+    <Image
+      source={require('../../../../images/icons/chevron_left.png')}
+      style={styles.chevronIcon}
+      resizeMode="contain"
+    />
   );
 }
 
 function ChevronRight() {
   return (
-    <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
-      <Path d="M9 6l6 6-6 6" stroke={colors.neutralMuted} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
-    </Svg>
+    <Image
+      source={require('../../../../images/icons/chevron_left.png')}
+      style={[styles.chevronIcon, styles.chevronRotated]}
+      resizeMode="contain"
+    />
   );
 }
 
 function PlusIcon() {
   return (
-    <Svg width={14} height={14} viewBox="0 0 24 24" fill="none">
-      <Path d="M12 5v14M5 12h14" stroke={colors.neutral} strokeWidth={1.8} strokeLinecap="round" />
-    </Svg>
+    <Image
+      source={require('../../../../images/icons/add.png')}
+      style={{ width: 14, height: 14, tintColor: colors.neutral }}
+      resizeMode="contain"
+    />
   );
 }
 
@@ -297,6 +303,13 @@ export function SharedCalendarCard({
 const styles = StyleSheet.create({
   pressed: {
     opacity: 0.85,
+  },
+  chevronIcon: {
+    width: 16,
+    height: 16,
+  },
+  chevronRotated: {
+    transform: [{ rotate: '180deg' }],
   },
   card: {
     backgroundColor: colors.surfaceCard,

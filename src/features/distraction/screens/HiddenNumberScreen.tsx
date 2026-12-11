@@ -212,8 +212,14 @@ function MenuView({
           onPress={onCreate}
           accessibilityRole="button"
           accessibilityLabel="Hide a number for your partner"
+          style={styles.addLinkButton}
         >
-          <Text style={styles.addLink}>+ Hide a number</Text>
+          <Image
+            source={require('../../../../images/icons/add.png')}
+            style={styles.addIcon}
+            resizeMode="contain"
+          />
+          <Text style={styles.addLink}>Hide a number</Text>
         </Pressable>
       </View>
 
@@ -713,6 +719,16 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   sectionLabel: { ...typography.label, color: colors.gold },
+  addLinkButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  addIcon: {
+    width: 14,
+    height: 14,
+    tintColor: colors.gold,
+  },
   addLink: { ...typography.bodySemiBold, color: colors.gold, fontSize: 14 },
   emptySmall: {
     ...typography.bodySm,

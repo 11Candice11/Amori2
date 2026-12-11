@@ -40,7 +40,6 @@ import type {
 import { colors, spacing, typography } from '../../../shared/theme';
 import { AppHeader } from '../../../shared/components/header';
 import { ActionImageIcon } from '../../../shared/components/icons/AppIcons';
-import { showSuccess, showError } from '../../../shared/state/bannerStore';
 import { showSuccessOverlay } from '../../../shared/state/successOverlayStore';
 import { showErrorOverlay } from '../../../shared/state/errorOverlayStore';
 import {
@@ -236,11 +235,11 @@ export function AddCalendarEventScreen() {
             setError(null);
             try {
               await togetherService.deleteCalendarEvent(editingEvent.id);
-              showSuccess('Deleted!');
+              showErrorOverlay('Deleted');
               navigation.goBack();
             } catch (err) {
               setError(err instanceof Error ? err.message : 'Could not delete the event.');
-              showError('Sorry that failed :(');
+              showErrorOverlay('Sorry that failed :(');
               setDeleting(false);
             }
           },

@@ -655,7 +655,11 @@ export function AddMemoryScreen() {
               accessibilityRole="button"
               accessibilityLabel="Add photos or videos"
             >
-              <Text style={styles.addPhotoPlus}>+</Text>
+              <Image
+                source={require('../../../../images/icons/add.png')}
+                style={styles.addPhotoIcon}
+                resizeMode="contain"
+              />
               <Text style={styles.addPhotoText}>Add</Text>
             </Pressable>
 
@@ -872,11 +876,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  addPhotoPlus: {
-    ...typography.body,
-    color: colors.neutralMuted,
-    fontSize: 26,
-    lineHeight: 28,
+  addPhotoIcon: {
+    width: 24,
+    height: 24,
+    tintColor: colors.neutralMuted,
   },
   addPhotoText: {
     ...typography.bodySm,

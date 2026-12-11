@@ -269,6 +269,11 @@ export function VisionBoardScreen() {
 
         {/* Search */}
         <View style={styles.searchWrap}>
+          <Image
+            source={require('../../../../images/icons/search.png')}
+            style={styles.searchIcon}
+            resizeMode="contain"
+          />
           <TextInput
             style={styles.searchInput}
             value={search}
@@ -490,6 +495,11 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     paddingHorizontal: spacing.md,
     marginBottom: spacing.md,
+    gap: spacing.xs,
+  },
+  searchIcon: {
+    width: 18,
+    height: 18,
   },
   searchInput: {
     flex: 1,

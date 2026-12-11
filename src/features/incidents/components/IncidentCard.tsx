@@ -50,40 +50,42 @@ export function IncidentCard({ incident, onPress }: IncidentCardProps) {
       accessibilityRole="button"
       accessibilityLabel={`Incident: ${incident.title}`}
     >
-      {/* Top row: incident number + priority + status */}
-      <View style={styles.topRow}>
-        <Text style={styles.incidentNumber}>#{incident.id.slice(0, 8).toUpperCase()}</Text>
-        <View style={styles.badgeRow}>
-          <PriorityBadge priority={incident.priority} />
-          <StatusBadge status={incident.status} />
+      <View style={styles.cardPanel}>
+        {/* Top row: incident number + priority + status */}
+        <View style={styles.topRow}>
+          <Text style={styles.incidentNumber}>#{incident.id.slice(0, 8).toUpperCase()}</Text>
+          <View style={styles.badgeRow}>
+            <PriorityBadge priority={incident.priority} />
+            <StatusBadge status={incident.status} />
+          </View>
         </View>
-      </View>
 
-      {/* Title */}
-      <Text style={styles.title} numberOfLines={2}>{incident.title}</Text>
+        {/* Title */}
+        <Text style={styles.title} numberOfLines={2}>{incident.title}</Text>
 
-      {/* Category row */}
-      <View style={styles.categoryRow}>
-        <CategoryBadge category={incident.category} />
-        {incident.isOverdue && <OverdueBadge />}
-      </View>
-
-      {/* Footer: assignee + created + due */}
-      <View style={styles.footer}>
-        <View style={styles.footerLeft}>
-          {incident.assignedTo ? (
-            <Text style={styles.assignee}>⚡ {incident.assignedTo.name}</Text>
-          ) : (
-            <Text style={styles.unassigned}>Unassigned</Text>
-          )}
-          <Text style={styles.metaDot}>·</Text>
-          <Text style={styles.meta}>{formatRelativeDate(incident.createdAt)}</Text>
+        {/* Category row */}
+        <View style={styles.categoryRow}>
+          <CategoryBadge category={incident.category} />
+          {incident.isOverdue && <OverdueBadge />}
         </View>
-        <View style={styles.footerRight}>
-          {dueLabel ? (
-            <Text style={[styles.due, incident.isOverdue && styles.dueOverdue]}>{dueLabel}</Text>
-          ) : null}
-          <ChevronIcon />
+
+        {/* Footer: assignee + created + due */}
+        <View style={styles.footer}>
+          <View style={styles.footerLeft}>
+            {incident.assignedTo ? (
+              <Text style={styles.assignee}>⚡ {incident.assignedTo.name}</Text>
+            ) : (
+              <Text style={styles.unassigned}>Unassigned</Text>
+            )}
+            <Text style={styles.metaDot}>·</Text>
+            <Text style={styles.meta}>{formatRelativeDate(incident.createdAt)}</Text>
+          </View>
+          <View style={styles.footerRight}>
+            {dueLabel ? (
+              <Text style={[styles.due, incident.isOverdue && styles.dueOverdue]}>{dueLabel}</Text>
+            ) : null}
+            <ChevronIcon />
+          </View>
         </View>
       </View>
     </Pressable>
@@ -92,22 +94,33 @@ export function IncidentCard({ incident, onPress }: IncidentCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surfaceCard,
+    backgroundColor: 'transparent',
     borderRadius: 14,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-    padding: spacing.md,
     marginBottom: 10,
+    overflow: 'hidden',
+  },
+  cardPanel: {
+    backgroundColor: 'rgba(6,18,10,0.75)',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(139,111,58,0.08)',
+    padding: 11,
+    // Subtle shadow for depth
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.12,
+    shadowRadius: 4,
+    elevation: 2,
   },
   topRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: 6,
   },
   incidentNumber: {
     ...typography.label,
-    color: colors.gold,
+    color: colors.neutralMuted,
     fontSize: 9,
   },
   badgeRow: {
@@ -117,14 +130,14 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.bodySemiBold,
-    color: colors.neutral,
-    fontSize: 15,
-    marginBottom: 8,
+    color: colors.gold,
+    fontSize: 16,
+    marginBottom: 6,
   },
   categoryRow: {
     flexDirection: 'row',
     gap: 6,
-    marginBottom: 10,
+    marginBottom: 8,
     flexWrap: 'wrap',
   },
   footer: {
@@ -146,12 +159,12 @@ const styles = StyleSheet.create({
   assignee: {
     ...typography.bodySm,
     color: colors.neutralMuted,
-    fontSize: 11,
+    fontSize: 10,
   },
   unassigned: {
     ...typography.bodySm,
     color: 'rgba(139,111,58,0.3)',
-    fontSize: 11,
+    fontSize: 10,
   },
   metaDot: {
     color: colors.neutralMuted,
@@ -160,14 +173,14 @@ const styles = StyleSheet.create({
   meta: {
     ...typography.bodySm,
     color: colors.neutralMuted,
-    fontSize: 11,
+    fontSize: 10,
   },
   due: {
     ...typography.bodySm,
     color: colors.neutralMuted,
-    fontSize: 11,
+    fontSize: 10,
   },
   dueOverdue: {
-    color: colors.emergency,
+    color: '#8B5050',
   },
 });

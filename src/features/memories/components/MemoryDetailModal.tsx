@@ -9,7 +9,7 @@
  * only after the card has spun away.
  */
 import React from 'react';
-import { Animated, Dimensions, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Dimensions, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { colors, spacing, typography, layout } from '../../../shared/theme';
 import {
@@ -97,6 +97,11 @@ export function MemoryDetailModal({
                 accessibilityLabel="Edit this memory"
                 hitSlop={8}
               >
+                <Image
+                  source={require('../../../../images/icons/edit.png')}
+                  style={styles.editIcon}
+                  resizeMode="contain"
+                />
                 <Text style={styles.editBtnText}>Edit</Text>
               </Pressable>
             ) : null}
@@ -196,6 +201,11 @@ export function MemoryDetailModal({
                 accessibilityRole="button"
                 accessibilityLabel="Delete this memory"
               >
+                <Image
+                  source={require('../../../../images/icons/delete.png')}
+                  style={styles.deleteIcon}
+                  resizeMode="contain"
+                />
                 <Text style={styles.deleteBtnText}>Delete memory</Text>
               </Pressable>
             ) : null}
@@ -253,6 +263,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.gold,
     backgroundColor: 'rgba(139,111,58,0.12)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  editIcon: {
+    width: 14,
+    height: 14,
   },
   editBtnText: {
     ...typography.bodySemiBold,
@@ -392,6 +409,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.emergency,
     backgroundColor: 'rgba(0,0,0,0.15)',
+    flexDirection: 'row',
+    gap: spacing.xs,
+  },
+  deleteIcon: {
+    width: 18,
+    height: 18,
   },
   deleteBtnText: {
     ...typography.bodySemiBold,

@@ -192,7 +192,7 @@ export const badgeService = {
    * Get the badges the user is closest to unlocking, nearest first.
    * Badges with no progress data fall to the back.
    */
-  getNearbadges(count = 3): Badge[] {
+  getNearbyBadges(count = 3): Badge[] {
     const stats = badgeService.getUserStats();
     const unlocked = badgeService.getUnlockedBadges();
 

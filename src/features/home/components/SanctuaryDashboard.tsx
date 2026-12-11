@@ -807,10 +807,11 @@ const styles = StyleSheet.create({
     position: 'relative',
     marginBottom: spacing.md,
     overflow: 'visible',
+    marginTop: spacing.md,
   },
   heroGlow: {
     position: 'absolute',
-    top: -60,
+    top: -20,
     left: '50%',
     marginLeft: -150,
     width: 300,
@@ -821,7 +822,7 @@ const styles = StyleSheet.create({
   },
   heroScrim: {
     position: 'absolute',
-    top: -spacing.lg * 2,
+    top: 0,
     left: -spacing.md,
     right: -spacing.md,
     bottom: -spacing.sm,

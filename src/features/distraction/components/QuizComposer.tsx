@@ -4,7 +4,7 @@
  * to /api/quiz/questions and calls onCreated so the list can refresh.
  */
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { colors, spacing, typography } from '../../../shared/theme';
 import {
@@ -124,8 +124,14 @@ export function QuizComposer({
           onPress={addOption}
           accessibilityRole="button"
           accessibilityLabel="Add another option"
+          style={styles.addOptionButton}
         >
-          <Text style={styles.addOption}>+ Add option</Text>
+          <Image
+            source={require('../../../../images/icons/add.png')}
+            style={styles.addIcon}
+            resizeMode="contain"
+          />
+          <Text style={styles.addOption}>Add option</Text>
         </Pressable>
       ) : null}
 
@@ -199,10 +205,20 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   remove: { ...typography.body, color: colors.neutralMuted, paddingHorizontal: 4 },
+  addOptionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    marginTop: spacing.sm,
+  },
+  addIcon: {
+    width: 14,
+    height: 14,
+    tintColor: colors.gold,
+  },
   addOption: {
     ...typography.bodySemiBold,
     color: colors.gold,
-    marginTop: spacing.sm,
   },
   error: { ...typography.bodySm, color: colors.emergency, marginTop: spacing.sm },
   actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },

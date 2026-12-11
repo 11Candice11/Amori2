@@ -35,7 +35,7 @@ import { resolveMediaUrl } from '../../../services/media/mediaUrl';
 import { userSettingsStore } from '../../../shared/state/userSettingsStore';
 import type { TogetherStackParamList } from '../../../navigation/TogetherStackParamList';
 import { togetherService } from '../services/togetherService';
-import { showSuccess, showError } from '../../../shared/state/bannerStore';
+import { showErrorOverlay } from '../../../shared/state/errorOverlayStore';
 import {
   DATE_VIBE_CATEGORY_DISPLAY,
   DATE_ATMOSPHERE_DISPLAY,
@@ -499,10 +499,10 @@ export function DateIdeasDashboardScreen() {
     async (item: DateIdeaResponse) => {
       try {
         await togetherService.deleteDateIdea(item.id);
-        showSuccess('Deleted!');
+        showErrorOverlay('Deleted');
         load();
       } catch {
-        showError('Could not delete that idea.');
+        showErrorOverlay('Could not delete that idea.');
       }
     },
     [load],

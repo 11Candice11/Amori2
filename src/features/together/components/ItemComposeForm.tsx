@@ -249,7 +249,12 @@ export function ItemComposeForm({
               accessibilityRole="button"
               accessibilityLabel="Add a photo"
             >
-              <Text style={styles.imagePickerText}>+ Add a photo</Text>
+              <Image
+                source={require('../../../../images/icons/add.png')}
+                style={styles.addIcon}
+                resizeMode="contain"
+              />
+              <Text style={styles.imagePickerText}>Add a photo</Text>
             </Pressable>
           )}
 
@@ -326,6 +331,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: spacing.lg,
+    flexDirection: 'row',
+    gap: spacing.xs,
+  },
+  addIcon: {
+    width: 16,
+    height: 16,
+    tintColor: colors.gold,
   },
   imagePickerText: { ...typography.bodySemiBold, color: colors.gold },
   imageWrap: {

@@ -11,7 +11,7 @@
  * the user taps Done, so cancelling always leaves the field untouched.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
@@ -60,29 +60,21 @@ type DateTimePickerModalProps = {
 
 function ChevronLeft() {
   return (
-    <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M15 6l-6 6 6 6"
-        stroke={colors.neutral}
-        strokeWidth={1.7}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Svg>
+    <Image
+      source={require('../../../../images/icons/chevron_left.png')}
+      style={styles.chevronIcon}
+      resizeMode="contain"
+    />
   );
 }
 
 function ChevronRight() {
   return (
-    <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M9 6l6 6-6 6"
-        stroke={colors.neutral}
-        strokeWidth={1.7}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Svg>
+    <Image
+      source={require('../../../../images/icons/chevron_left.png')}
+      style={[styles.chevronIcon, styles.chevronRotated]}
+      resizeMode="contain"
+    />
   );
 }
 
@@ -507,6 +499,13 @@ export function DateTimePickerModal({
 
 const styles = StyleSheet.create({
   pressed: { opacity: 0.7 },
+  chevronIcon: {
+    width: 18,
+    height: 18,
+  },
+  chevronRotated: {
+    transform: [{ rotate: '180deg' }],
+  },
   root: {
     flex: 1,
     justifyContent: 'flex-end',

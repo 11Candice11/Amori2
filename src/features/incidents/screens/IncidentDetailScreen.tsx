@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   ImageBackground,
+  Alert,
   Pressable,
   ScrollView,
   StatusBar,
@@ -16,6 +16,7 @@ import type { NativeStackNavigationProp, NativeStackScreenProps } from '@react-n
 import type { IncidentStackParamList } from '../../../navigation/IncidentStackParamList';
 import { colors, spacing, typography } from '../../../shared/theme';
 import { AppHeader } from '../../../shared/components/header';
+import { Button } from '../../../shared/components/buttons/Button';
 import { showSuccess, showError } from '../../../shared/state/bannerStore';
 import { StatusBadge, PriorityBadge, CategoryBadge } from '../components/IncidentBadges';
 import { SlaCard } from '../components/SlaCard';
@@ -167,8 +168,7 @@ export function IncidentDetailScreen() {
       <SafeAreaView style={styles.safe} edges={['top']}>
         <StatusBar barStyle="light-content" backgroundColor={colors.background} translucent={false} />
         <AppHeader
-          title="Ticket Detail"
-          subtitle={`${incNum} · ${incident.status}`}
+          title="Ticket detail"
           onBack={() => navigation.goBack()}
         />
 
@@ -187,10 +187,13 @@ export function IncidentDetailScreen() {
       {/* Assigned / Due row */}
       <View style={styles.metaRow}>
         <Text style={styles.metaText}>
-          {incident.assignedTo ? `Assigned: ${incident.assignedTo.name}` : 'Unassigned'}
+          {incident.assignedTo ? `${incident.assignedTo.name}` : 'Unassigned'}
         </Text>
         {incident.dueAt ? (
-          <Text style={styles.metaText}>Due: {formatDateTime(incident.dueAt)}</Text>
+          <>
+            <Text style={styles.metaDot}>·</Text>
+            <Text style={styles.metaText}>{formatDateTime(incident.dueAt)}</Text>
+          </>
         ) : null}
       </View>
 
@@ -298,12 +301,20 @@ export function IncidentDetailScreen() {
               ))
             )}
             <View style={styles.addBtnRow}>
-              <Pressable style={styles.addBtn} onPress={() => navigation.navigate('AddResponse', { incidentId })} android_ripple={{ color: 'rgba(139,111,58,0.1)' }}>
-                <Text style={styles.addBtnText} numberOfLines={1}>+ Add Response</Text>
-              </Pressable>
-              <Pressable style={[styles.addBtn, styles.addBtnSecondary]} onPress={() => navigation.navigate('AddNote', { incidentId })} android_ripple={{ color: 'rgba(139,111,58,0.1)' }}>
-                <Text style={styles.addBtnSecondaryText} numberOfLines={1}>+ Add Note</Text>
-              </Pressable>
+              <Button
+                title="Add response"
+                variant="primary"
+                size="medium"
+                onPress={() => navigation.navigate('AddResponse', { incidentId })}
+                style={{ flex: 1 }}
+              />
+              <Button
+                title="Add note"
+                variant="secondary"
+                size="medium"
+                onPress={() => navigation.navigate('AddNote', { incidentId })}
+                style={{ flex: 1 }}
+              />
             </View>
           </View>
         )}
@@ -380,12 +391,20 @@ export function IncidentDetailScreen() {
               <EmptyState icon="✅" title="Not yet resolved" />
             )}
             <View style={styles.addBtnRow}>
-              <Pressable style={styles.addBtn} onPress={() => navigation.navigate('IncidentReview', { incidentId })} android_ripple={{ color: 'rgba(139,111,58,0.1)' }}>
-                <Text style={styles.addBtnText} numberOfLines={1}>Write Review</Text>
-              </Pressable>
-              <Pressable style={[styles.addBtn, styles.addBtnSecondary]} onPress={() => navigation.navigate('IncidentLessons', { incidentId })} android_ripple={{ color: 'rgba(139,111,58,0.1)' }}>
-                <Text style={styles.addBtnSecondaryText} numberOfLines={1}>Lessons Learned</Text>
-              </Pressable>
+              <Button
+                title="Write review"
+                variant="primary"
+                size="medium"
+                onPress={() => navigation.navigate('IncidentReview', { incidentId })}
+                style={{ flex: 1 }}
+              />
+              <Button
+                title="Lessons learned"
+                variant="secondary"
+                size="medium"
+                onPress={() => navigation.navigate('IncidentLessons', { incidentId })}
+                style={{ flex: 1 }}
+              />
             </View>
           </View>
         )}
@@ -439,57 +458,54 @@ function ActionButtons({
     );
   }, [incidentId, onDoAction]);
 
-  const buttons: Array<{ label: string; style?: 'primary' | 'secondary' | 'danger'; onPress: () => void }> = [];
+  type ButtonConfig = { label: string; variant?: 'primary' | 'secondary' | 'ghost'; onPress: () => void };
+  const buttons: ButtonConfig[] = [];
 
   if (status === 'Open') {
-    buttons.push({ label: 'Assign to Me', onPress: handleAssignSelf });
-    // Only offer partner assignment when a partner is actually linked.
+    buttons.push({ label: 'Assign to me', variant: 'primary', onPress: handleAssignSelf });
     if (partnerLinked) {
-      buttons.push({ label: 'Assign to Partner', style: 'secondary', onPress: handleReassignToPartner });
+      buttons.push({ label: 'Assign to partner', variant: 'secondary', onPress: handleReassignToPartner });
     }
   }
   if (status === 'Assigned') {
-    buttons.push({ label: 'Start Investigation', onPress: () => onDoAction(() => incidentService.investigateIncident(incidentId)) });
+    buttons.push({ label: 'Start investigation', variant: 'primary', onPress: () => onDoAction(() => incidentService.investigateIncident(incidentId)) });
     if (partnerLinked) {
-      buttons.push({ label: 'Reassign to Partner', style: 'secondary', onPress: handleReassignToPartner });
+      buttons.push({ label: 'Reassign to partner', variant: 'secondary', onPress: handleReassignToPartner });
     }
   }
-  // The server only allows Reopened → Investigating (IncidentStatusService), so
-  // a reopened ticket must restart its investigation before it can be marked
-  // awaiting-response or resolved again.
   if (status === 'Reopened') {
-    buttons.push({ label: 'Restart Investigation', onPress: () => onDoAction(() => incidentService.investigateIncident(incidentId)) });
-    buttons.push({ label: 'Add Response', style: 'secondary', onPress: () => navigation.navigate('AddResponse', { incidentId }) });
-    buttons.push({ label: 'Add Investigation Note', style: 'secondary', onPress: () => navigation.navigate('AddNote', { incidentId }) });
+    buttons.push({ label: 'Restart investigation', variant: 'primary', onPress: () => onDoAction(() => incidentService.investigateIncident(incidentId)) });
+    buttons.push({ label: 'Add response', variant: 'secondary', onPress: () => navigation.navigate('AddResponse', { incidentId }) });
+    buttons.push({ label: 'Add note', variant: 'ghost', onPress: () => navigation.navigate('AddNote', { incidentId }) });
     if (partnerLinked) {
-      buttons.push({ label: 'Reassign to Partner', style: 'secondary', onPress: handleReassignToPartner });
+      buttons.push({ label: 'Reassign to partner', variant: 'ghost', onPress: handleReassignToPartner });
     }
   }
   if (status === 'Investigating') {
-    buttons.push({ label: 'Add Response', style: 'secondary', onPress: () => navigation.navigate('AddResponse', { incidentId }) });
-    buttons.push({ label: 'Add Investigation Note', style: 'secondary', onPress: () => navigation.navigate('AddNote', { incidentId }) });
-    buttons.push({ label: 'Mark Awaiting Response', style: 'secondary', onPress: () => onDoAction(() => incidentService.awaitResponse(incidentId)) });
+    buttons.push({ label: 'Add response', variant: 'primary', onPress: () => navigation.navigate('AddResponse', { incidentId }) });
+    buttons.push({ label: 'Add note', variant: 'secondary', onPress: () => navigation.navigate('AddNote', { incidentId }) });
+    buttons.push({ label: 'Mark awaiting response', variant: 'ghost', onPress: () => onDoAction(() => incidentService.awaitResponse(incidentId)) });
     if (partnerLinked) {
-      buttons.push({ label: 'Reassign to Partner', style: 'secondary', onPress: handleReassignToPartner });
+      buttons.push({ label: 'Reassign to partner', variant: 'ghost', onPress: handleReassignToPartner });
     }
-    buttons.push({ label: 'Resolve Incident', onPress: () => navigation.navigate('ResolveIncident', { incidentId }) });
+    buttons.push({ label: 'Resolve incident', variant: 'primary', onPress: () => navigation.navigate('ResolveIncident', { incidentId }) });
   }
   if (status === 'AwaitingResponse') {
-    buttons.push({ label: 'Add Response', onPress: () => navigation.navigate('AddResponse', { incidentId }) });
-    buttons.push({ label: 'Resume Investigation', style: 'secondary', onPress: () => onDoAction(() => incidentService.investigateIncident(incidentId)) });
+    buttons.push({ label: 'Add response', variant: 'primary', onPress: () => navigation.navigate('AddResponse', { incidentId }) });
+    buttons.push({ label: 'Resume investigation', variant: 'secondary', onPress: () => onDoAction(() => incidentService.investigateIncident(incidentId)) });
     if (partnerLinked) {
-      buttons.push({ label: 'Reassign to Partner', style: 'secondary', onPress: handleReassignToPartner });
+      buttons.push({ label: 'Reassign to partner', variant: 'ghost', onPress: handleReassignToPartner });
     }
   }
   if (status === 'Resolved') {
-    buttons.push({ label: 'Close Incident', onPress: () => navigation.navigate('CloseIncident', { incidentId }) });
-    buttons.push({ label: 'Write Review', style: 'secondary', onPress: () => navigation.navigate('IncidentReview', { incidentId }) });
-    buttons.push({ label: 'Reopen', style: 'danger', onPress: () => navigation.navigate('ReopenIncident', { incidentId }) });
+    buttons.push({ label: 'Close incident', variant: 'primary', onPress: () => navigation.navigate('CloseIncident', { incidentId }) });
+    buttons.push({ label: 'Write review', variant: 'secondary', onPress: () => navigation.navigate('IncidentReview', { incidentId }) });
+    buttons.push({ label: 'Reopen', variant: 'ghost', onPress: () => navigation.navigate('ReopenIncident', { incidentId }) });
   }
   if (status === 'Closed') {
-    buttons.push({ label: 'View Lessons Learned', style: 'secondary', onPress: () => navigation.navigate('IncidentLessons', { incidentId }) });
-    buttons.push({ label: 'Write Review', style: 'secondary', onPress: () => navigation.navigate('IncidentReview', { incidentId }) });
-    buttons.push({ label: 'Reopen', style: 'danger', onPress: () => navigation.navigate('ReopenIncident', { incidentId }) });
+    buttons.push({ label: 'View lessons learned', variant: 'secondary', onPress: () => navigation.navigate('IncidentLessons', { incidentId }) });
+    buttons.push({ label: 'Write review', variant: 'secondary', onPress: () => navigation.navigate('IncidentReview', { incidentId }) });
+    buttons.push({ label: 'Reopen', variant: 'ghost', onPress: () => navigation.navigate('ReopenIncident', { incidentId }) });
   }
 
   if (buttons.length === 0) return null;
@@ -498,54 +514,26 @@ function ActionButtons({
     <View style={actionStyles.root}>
       {loading && <ActivityIndicator color={colors.gold} style={{ marginBottom: spacing.sm }} />}
       {buttons.map(btn => (
-        <Pressable
+        <Button
           key={btn.label}
-          style={[
-            actionStyles.btn,
-            btn.style === 'secondary' && actionStyles.btnSecondary,
-            btn.style === 'danger' && actionStyles.btnDanger,
-            (!btn.style || btn.style === 'primary') && actionStyles.btnPrimary,
-          ]}
-          onPress={loading ? undefined : btn.onPress}
-          android_ripple={{ color: 'rgba(10,20,15,0.2)' }}
+          title={btn.label}
+          variant={btn.variant || 'primary'}
+          size="medium"
+          onPress={btn.onPress}
           disabled={loading}
-        >
-          <Text
-            numberOfLines={1}
-            style={[
-              actionStyles.btnText,
-              btn.style === 'secondary' && actionStyles.btnTextSecondary,
-              btn.style === 'danger' && actionStyles.btnTextDanger,
-            ]}
-          >
-            {btn.label}
-          </Text>
-        </Pressable>
+          style={actionStyles.button}
+        />
       ))}
     </View>
   );
 }
 
 const actionStyles = StyleSheet.create({
-  // Two-column wrapping grid so a long list of actions stays compact instead
-  // of stacking into a tall column that dominates the screen.
   root: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: spacing.md },
-  btn: {
-    // Roughly half-width (accounting for the 8px gap) so buttons pair up in rows.
+  button: {
     flexBasis: '48%',
     flexGrow: 1,
-    height: 40,
-    borderRadius: 12,
-    paddingHorizontal: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
-  btnPrimary: { backgroundColor: colors.ctaBackground },
-  btnSecondary: { backgroundColor: colors.surfaceCard, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  btnDanger: { backgroundColor: 'rgba(179,64,64,0.12)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(179,64,64,0.3)' },
-  btnText: { ...typography.bodySemiBold, fontSize: 14, color: colors.ctaText },
-  btnTextSecondary: { color: colors.neutral },
-  btnTextDanger: { color: '#B34040' },
 });
 
 const styles = StyleSheet.create({
@@ -553,21 +541,29 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  scrim: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(6, 18, 10, 0.45)',
+  gradient: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
   },
   safe: { flex: 1, backgroundColor: 'transparent' },
+  scrim: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: colors.emeraldDeep,
+  },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   scroll: { flex: 1 },
-  tabContent: { padding: spacing.md, paddingBottom: spacing.xl },
+  tabContent: { padding: spacing.md, paddingBottom: 60 },
 
   topBadges: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: spacing.md, paddingTop: spacing.sm },
-  incNum: { ...typography.label, color: colors.gold, fontSize: 10 },
+  incNum: { ...typography.label, color: colors.neutralMuted, fontSize: 10 },
   titleRow: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: spacing.xs },
-  incTitle: { ...typography.headline, color: colors.neutral, fontSize: 20 },
-  metaRow: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: spacing.md, paddingBottom: spacing.sm },
-  metaText: { ...typography.bodySm, color: colors.neutralMuted },
+  incTitle: { ...typography.headline, color: colors.gold, fontSize: 22, lineHeight: 28 },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: spacing.md, paddingBottom: spacing.sm },
+  metaText: { ...typography.bodySm, color: colors.neutralMuted, fontSize: 11 },
+  metaDot: { color: colors.neutralMuted, fontSize: 10 },
 
   tabBar: { 
     flexDirection: 'row',
@@ -577,22 +573,22 @@ const styles = StyleSheet.create({
   },
   tabBtn: { 
     flex: 1,
-    paddingVertical: 9,
+    paddingVertical: 7,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.surfaceCard,
+    backgroundColor: 'rgba(6,18,10,0.6)',
   },
   tabBtnActive: { 
     borderColor: colors.gold, 
     backgroundColor: 'rgba(139,111,58,0.08)',
   },
-  tabBtnText: { ...typography.bodySm, color: colors.neutralMuted, fontSize: 11 },
+  tabBtnText: { ...typography.bodySm, color: colors.neutralMuted, fontSize: 10 },
   tabBtnTextActive: { color: colors.gold, fontFamily: typography.bodySemiBold.fontFamily },
 
-  card: { backgroundColor: colors.surfaceCard, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, padding: spacing.md, marginBottom: spacing.md },
+  card: { backgroundColor: 'rgba(6,18,10,0.75)', borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, padding: 11, marginBottom: spacing.md },
   cardLabel: { ...typography.label, color: colors.neutralMuted, marginBottom: 8 },
   cardBody: { ...typography.body, color: colors.neutral, lineHeight: 22 },
 
@@ -601,9 +597,9 @@ const styles = StyleSheet.create({
   matrixKey: { ...typography.bodySm, color: colors.neutralMuted, marginBottom: 2 },
   matrixVal: { ...typography.bodyMedium, color: colors.neutral },
 
-  errorText: { ...typography.bodySm, color: '#B34040', textAlign: 'center', marginBottom: spacing.sm },
+  errorText: { ...typography.bodySm, color: '#8B5050', textAlign: 'center', marginBottom: spacing.sm },
 
-  bubble: { backgroundColor: colors.surfaceCard, borderRadius: 12, padding: spacing.md, marginBottom: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  bubble: { backgroundColor: 'rgba(6,18,10,0.75)', borderRadius: 12, padding: 11, marginBottom: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   bubbleNote: { backgroundColor: 'rgba(139,111,58,0.06)', borderColor: 'rgba(139,111,58,0.2)' },
   bubbleHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 6, gap: 6 },
   bubbleAuthor: { ...typography.bodySemiBold, color: colors.neutral, fontSize: 12, flex: 1 },
@@ -612,10 +608,6 @@ const styles = StyleSheet.create({
   bubbleText: { ...typography.body, color: colors.neutral, lineHeight: 20 },
 
   addBtnRow: { flexDirection: 'row', gap: 8, marginTop: spacing.sm },
-  addBtn: { flex: 1, backgroundColor: colors.ctaBackground, height: 40, borderRadius: 12, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' },
-  addBtnText: { ...typography.bodySemiBold, fontSize: 14, color: colors.ctaText },
-  addBtnSecondary: { backgroundColor: colors.surfaceCard, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  addBtnSecondaryText: { ...typography.bodyMedium, fontSize: 14, color: colors.neutral },
 
   detailRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   detailKey: { ...typography.bodySm, color: colors.neutralMuted, flex: 0.45 },

@@ -36,8 +36,8 @@ export interface ShowSuccessOverlayOptions {
   durationMs?: number;
 }
 
-// Matches the glow animation (~2.65 s).
-const DEFAULT_DURATION_MS = 2700;
+// Matches the glow animation duration (4 seconds).
+const DEFAULT_DURATION_MS = 4000;
 
 /**
  * Show the success overlay. Safe to call from anywhere (screens, services,

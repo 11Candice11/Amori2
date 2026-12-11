@@ -29,7 +29,6 @@ import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 
 import { colors, spacing, typography } from '../../../shared/theme';
 import { AppHeader } from '../../../shared/components/header';
-import { showSuccess, showError } from '../../../shared/state/bannerStore';
 import { showSuccessOverlay } from '../../../shared/state/successOverlayStore';
 import { showErrorOverlay } from '../../../shared/state/errorOverlayStore';
 import type { TogetherStackParamList } from '../../../navigation/TogetherStackParamList';
@@ -162,10 +161,10 @@ export function TogetherScreen() {
       setBusyItemId(item.id);
       try {
         await togetherService.deleteBucketListItem(item.id);
-        showSuccess('Deleted!');
+        showErrorOverlay('Deleted');
         refresh();
       } catch {
-        showError('Sorry that failed :(');
+        showErrorOverlay('Sorry that failed :(');
       } finally {
         setBusyItemId(null);
       }
@@ -205,7 +204,7 @@ export function TogetherScreen() {
     try {
       const result = await togetherService.syncAnniversaryEvents();
       if (!result.hasStartDate) {
-        showError('Add your relationship start date first.');
+        showErrorOverlay('Add your relationship start date first.');
       } else if (result.created > 0) {
         showSuccessOverlay(
           `Added ${result.created} anniversary ${
@@ -214,7 +213,7 @@ export function TogetherScreen() {
         );
         refresh();
       } else {
-        showSuccess('Your anniversaries are already on the calendar.');
+        showSuccessOverlay('Your anniversaries are already on the calendar.');
       }
     } catch {
       showErrorOverlay("Couldn't add anniversaries");

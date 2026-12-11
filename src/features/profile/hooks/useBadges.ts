@@ -84,7 +84,7 @@ export function useBadges(): UseBadgesResult {
     unlockedBadges,
     savedBadges,
     earnedBadges: badgeService.getEarnedBadges(),
-    nearbyBadges: badgeService.getNearbadges(3),
+    nearbyBadges: badgeService.getNearbyBadges(3),
     userStats,
     totalPoints: user?.totalPoints ?? 0,
     level: user?.level ?? 1,

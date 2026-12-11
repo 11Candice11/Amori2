@@ -17,9 +17,10 @@ import { colors, spacing, typography } from '../../../shared/theme';
 import { useMoodBackground } from '../../../shared/state/moodBackgroundStore';
 import { useHelpDesk } from '../hooks/useHelpDesk';
 import { isOpenIncidentStatus } from '../types/incident.types';
-import { IncidentCard } from '../components/IncidentCard';
+import { IncidentRow } from '../components/IncidentRow';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { AppHeader } from '../../../shared/components/header';
+import { Button } from '../../../shared/components/buttons/Button';
 
 type Nav = NativeStackNavigationProp<IncidentStackParamList, 'HelpDesk'>;
 
@@ -27,10 +28,12 @@ type TabKey = 'overview' | 'open' | 'resolved' | 'overdue' | 'closed';
 
 function TabButton({
   label,
+  icon,
   isActive,
   onPress,
 }: {
   label: string;
+  icon: string;
   isActive: boolean;
   onPress: () => void;
 }) {
@@ -43,18 +46,45 @@ function TabButton({
       accessibilityLabel={label}
       accessibilityState={{ selected: isActive }}
     >
+      <Text style={styles.tabIcon}>{icon}</Text>
       <Text style={[styles.tabText, isActive && styles.tabTextActive]}>{label}</Text>
     </Pressable>
   );
 }
 
-function StatTile({ label, value, tint }: { label: string; value: number; tint?: string }) {
-  return (
-    <View style={styles.statTile}>
+function StatTile({ 
+  label, 
+  value, 
+  tint, 
+  onPress 
+}: { 
+  label: string; 
+  value: number; 
+  tint?: string;
+  onPress?: () => void;
+}) {
+  const content = (
+    <>
       <Text style={[styles.statValue, tint ? { color: tint } : null]}>{value}</Text>
       <Text style={styles.statLabel}>{label}</Text>
-    </View>
+    </>
   );
+
+  if (onPress) {
+    return (
+      <Pressable
+        style={styles.statTile}
+        onPress={onPress}
+        android_ripple={{ color: 'rgba(139,111,58,0.08)' }}
+        accessibilityRole="button"
+        accessibilityLabel={`Filter by ${label}`}
+      >
+        {content}
+      </Pressable>
+    );
+  }
+
+  return <View style={styles.statTile}>{content}</View>;
 }
 
 export function HelpDeskScreen() {
@@ -136,15 +166,12 @@ export function HelpDeskScreen() {
         bordered={false}
         style={styles.headerTransparent}
         right={
-          <Pressable
-            style={styles.newBtn}
+          <Button
+            title="New ticket"
+            variant="primary"
+            size="small"
             onPress={() => navigation.navigate('LogIncident')}
-            android_ripple={{ color: 'rgba(10,20,15,0.2)' }}
-            accessibilityRole="button"
-            accessibilityLabel="Log new incident"
-          >
-            <Text style={styles.newBtnText}>+ New</Text>
-          </Pressable>
+          />
         }
       />
 
@@ -161,11 +188,11 @@ export function HelpDeskScreen() {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.tabsContent}
             >
-              <TabButton label="Overview" isActive={activeTab === 'overview'} onPress={() => setActiveTab('overview')} />
-              <TabButton label="Open" isActive={activeTab === 'open'} onPress={() => setActiveTab('open')} />
-              <TabButton label="Resolved" isActive={activeTab === 'resolved'} onPress={() => setActiveTab('resolved')} />
-              <TabButton label="Overdue" isActive={activeTab === 'overdue'} onPress={() => setActiveTab('overdue')} />
-              <TabButton label="Closed" isActive={activeTab === 'closed'} onPress={() => setActiveTab('closed')} />
+              <TabButton icon="📊" label="Overview" isActive={activeTab === 'overview'} onPress={() => setActiveTab('overview')} />
+              <TabButton icon="📂" label="Open" isActive={activeTab === 'open'} onPress={() => setActiveTab('open')} />
+              <TabButton icon="✓" label="Resolved" isActive={activeTab === 'resolved'} onPress={() => setActiveTab('resolved')} />
+              <TabButton icon="⏰" label="Past due" isActive={activeTab === 'overdue'} onPress={() => setActiveTab('overdue')} />
+              <TabButton icon="🔒" label="Closed" isActive={activeTab === 'closed'} onPress={() => setActiveTab('closed')} />
             </ScrollView>
           </View>
 
@@ -177,9 +204,9 @@ export function HelpDeskScreen() {
             {/* Stats - only show in overview tab */}
             {activeTab === 'overview' && stats ? (
               <View style={styles.statsRow}>
-                <StatTile label="Open" value={stats.open} tint={colors.gold} />
-                <StatTile label="Resolved" value={stats.resolved} tint={colors.rhythmComplete} />
-                <StatTile label="Overdue" value={stats.overdue} tint="#B34040" />
+                <StatTile label="Open" value={stats.open} tint={colors.gold} onPress={() => setActiveTab('open')} />
+                <StatTile label="Resolved" value={stats.resolved} tint={colors.rhythmComplete} onPress={() => setActiveTab('resolved')} />
+                <StatTile label="Past due" value={stats.overdue} tint="#8B5050" onPress={() => setActiveTab('overdue')} />
                 <StatTile label="Total" value={stats.total} />
               </View>
             ) : null}
@@ -207,7 +234,7 @@ export function HelpDeskScreen() {
                 </>
               ) : (
                 <Text style={styles.sectionTitle}>
-                  {activeTab === 'open' ? 'Open Incidents' : activeTab === 'resolved' ? 'Resolved Incidents' : activeTab === 'overdue' ? 'Overdue Incidents' : activeTab === 'closed' ? 'Closed Incidents' : 'All Incidents'}
+                  {activeTab === 'open' ? 'Open Incidents' : activeTab === 'resolved' ? 'Resolved Incidents' : activeTab === 'overdue' ? 'Past due' : activeTab === 'closed' ? 'Closed Incidents' : 'All Incidents'}
                 </Text>
               )}
               
@@ -225,7 +252,7 @@ export function HelpDeskScreen() {
                 />
               ) : (
                 listedIncidents.map(item => (
-                  <IncidentCard key={item.id} incident={item} onPress={openDetail} />
+                  <IncidentRow key={item.id} incident={item} onPress={openDetail} />
                 ))
               )}
             </View>
@@ -243,7 +270,7 @@ const styles = StyleSheet.create({
   background: { flex: 1, backgroundColor: colors.background },
   scrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(6, 18, 10, 0.45)',
+    backgroundColor: colors.emeraldDeep,
   },
   safe: { flex: 1, backgroundColor: 'transparent' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
@@ -264,22 +291,22 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   newBtnText: { ...typography.bodySemiBold, color: colors.ctaText },
-  content: { paddingHorizontal: spacing.md },
+  content: { paddingHorizontal: spacing.md, paddingBottom: 60 },
   statsRow: { flexDirection: 'row', gap: 8, marginBottom: spacing.md },
   statTile: {
     flex: 1,
-    backgroundColor: colors.surfaceCard,
+    backgroundColor: 'rgba(6,18,10,0.75)',
     borderRadius: 14,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
-    paddingVertical: spacing.md,
+    paddingVertical: 10,
     alignItems: 'center',
   },
-  statValue: { ...typography.headline, color: colors.neutral, fontSize: 22 },
+  statValue: { ...typography.headline, color: colors.neutral, fontSize: 20 },
   statLabel: { ...typography.label, color: colors.neutralMuted, fontSize: 9, marginTop: 2 },
   quickRow: { marginBottom: spacing.md },
   quickBtn: {
-    backgroundColor: colors.surfaceCard,
+    backgroundColor: 'rgba(6,18,10,0.75)',
     borderRadius: 12,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
@@ -295,28 +322,34 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   tabsContent: {
-    gap: spacing.sm,
+    gap: spacing.xs,
     paddingVertical: spacing.xs,
   },
   tabBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderRadius: 20,
-    backgroundColor: colors.surfaceCard,
+    backgroundColor: 'rgba(6,18,10,0.6)',
     borderWidth: 1,
     borderColor: colors.border,
   },
   tabBtnActive: {
-    backgroundColor: colors.gold,
+    backgroundColor: colors.goldTint15,
     borderColor: colors.gold,
+  },
+  tabIcon: {
+    fontSize: 14,
   },
   tabText: {
     ...typography.bodyMedium,
-    color: colors.neutral,
+    color: colors.neutralMuted,
     fontSize: 13,
   },
   tabTextActive: {
     ...typography.bodySemiBold,
-    color: colors.ctaText,
+    color: colors.gold,
   },
 });
