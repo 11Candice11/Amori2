@@ -15,7 +15,7 @@ import { useUserLevel } from '../../../shared/state/userPointsStore';
 function LevelIcon({ size = 20 }: { size?: number }) {
   return (
     <Image
-      source={require('../../../../../images/icons/level.png')}
+      source={require('../../../../images/icons/level.png')}
       style={{ width: size, height: size }}
       resizeMode="contain"
       accessibilityIgnoresInvertColors

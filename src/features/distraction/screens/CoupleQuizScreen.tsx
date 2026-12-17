@@ -5,6 +5,7 @@
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -95,7 +96,12 @@ export function CoupleQuizScreen() {
             accessibilityRole="button"
             accessibilityLabel="Add your own question"
           >
-            <Text style={styles.addRowText}>+ Add your own question</Text>
+            <Image
+              source={require('../../../../images/icons/add.png')}
+              style={styles.addIcon}
+              resizeMode="contain"
+            />
+            <Text style={styles.addRowText}>Add your own question</Text>
           </Pressable>
         )}
 
@@ -255,6 +261,14 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     alignItems: 'center',
     marginTop: spacing.md,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: spacing.xs,
+  },
+  addIcon: {
+    width: 16,
+    height: 16,
+    tintColor: colors.gold,
   },
   addRowText: { ...typography.bodySemiBold, color: colors.gold },
   options: { marginTop: spacing.lg, gap: spacing.sm },

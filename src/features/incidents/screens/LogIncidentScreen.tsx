@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
@@ -362,7 +363,18 @@ export function LogIncidentScreen() {
             onPress={!submitting ? submit : undefined}
             android_ripple={{ color: 'rgba(10,20,15,0.25)' }}
           >
-            {submitting ? <ActivityIndicator color={colors.ctaText} /> : <Text style={styles.primaryBtnText}>Submit Incident</Text>}
+            {submitting ? (
+              <ActivityIndicator color={colors.ctaText} />
+            ) : (
+              <>
+                <Image
+                  source={require('../../../../images/icons/send.png')}
+                  style={styles.sendIcon}
+                  resizeMode="contain"
+                />
+                <Text style={styles.primaryBtnText}>Submit Incident</Text>
+              </>
+            )}
           </Pressable>
         )}
       </View>
@@ -476,7 +488,14 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
+    flexDirection: 'row',
+    gap: spacing.xs,
   },
   primaryBtnDisabled: { opacity: 0.45 },
+  sendIcon: {
+    width: 18,
+    height: 18,
+    tintColor: colors.ctaText,
+  },
   primaryBtnText: { ...typography.bodySemiBold, color: colors.ctaText, fontSize: 16 },
 });

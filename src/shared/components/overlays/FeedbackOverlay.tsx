@@ -2,25 +2,19 @@
  * FeedbackOverlayHost — the shared, centered "it worked / it didn't" popup.
  *
  * Mounted once near the app root (see App.tsx, beside <Banner />). Renders two
- * store-driven animations that create/save flows fire imperatively:
- *  - success (text banner + golden edge glow) via `showSuccessOverlay(...)`
- *  - failure (`unsuccess.json` Lottie)   via `showErrorOverlay(...)`
+ * store-driven overlays that create/save flows fire imperatively:
+ *  - success (checkmark icon + text + golden glow) via `showSuccessOverlay(...)`
+ *  - failure (unsuccess icon + text)   via `showErrorOverlay(...)`
  *
- * Both drop over the current screen with a dimmed backdrop, play their animation
- * once, show an optional message, then dismiss. Dismissal is driven by
- * whichever comes first: the animation finishing, a `durationMs` fallback
- * timer, or a backdrop tap — each clearing the store exactly once per show.
+ * Both drop over the current screen with a warm golden glow, show an icon and
+ * optional message, then dismiss after `durationMs` or on backdrop tap.
  *
  * Success and failure are mutually exclusive per flow, but if both were ever
  * active the failure overlay wins (an error is the more important thing to see).
- *
- * Success is just a small text banner over a golden edge glow that fades toward
- * the middle (no image or animation file, no dimmed backdrop). It dismisses after
- * `durationMs`.
  */
 import React, { useEffect, useRef } from 'react';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { Animated, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, spacing, typography } from '../../theme';
 import { vibrate } from '../../haptics';
@@ -32,7 +26,6 @@ import {
   hideErrorOverlay,
   useErrorOverlay,
 } from '../../state/errorOverlayStore';
-import { ErrorAnimation } from '../screens';
 
 type OverlayState = { id: number; message?: string; durationMs: number };
 
@@ -41,7 +34,7 @@ type OverlayState = { id: number; message?: string; durationMs: number };
  * like dust drifting away. A radial gradient (clear centre, gold rim) fades in,
  * drifts outward very slightly while it fades back out.
  */
-function SuccessGlowEdge({ trigger }: { trigger: number | null }) {
+function WarmGoldenGlow({ trigger }: { trigger: number | null }) {
   const anim = useRef(new Animated.Value(0)).current;
   const drift = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -53,13 +46,13 @@ function SuccessGlowEdge({ trigger }: { trigger: number | null }) {
     anim.setValue(0);
     drift.setValue(0);
     const opacitySeq = Animated.sequence([
-      Animated.timing(anim, { toValue: 1, duration: 450, useNativeDriver: true }),
-      Animated.delay(900),
-      Animated.timing(anim, { toValue: 0, duration: 1300, useNativeDriver: true }),
+      Animated.timing(anim, { toValue: 1, duration: 500, useNativeDriver: true }),
+      Animated.delay(2800),
+      Animated.timing(anim, { toValue: 0, duration: 700, useNativeDriver: true }),
     ]);
     const driftAnim = Animated.timing(drift, {
       toValue: 1,
-      duration: 2650,
+      duration: 4000,
       useNativeDriver: true,
     });
     const both = Animated.parallel([opacitySeq, driftAnim]);
@@ -93,25 +86,63 @@ function SuccessGlowEdge({ trigger }: { trigger: number | null }) {
 }
 const GLOW_GOLD = '#FFC56B'; // soft honey gold
 const GLOW_AMBER = '#FF9A3C'; // warm amber at the rim
+
+/**
+ * Icon with fade-in animation for success/error overlays.
+ */
+function FeedbackIcon({ source, trigger }: { source: any; trigger: number | null }) {
+  const anim = useRef(new Animated.Value(0)).current;
+  const scale = useRef(new Animated.Value(0.8)).current;
+
+  useEffect(() => {
+    if (trigger === null) {
+      anim.setValue(0);
+      scale.setValue(0.8);
+      return;
+    }
+    anim.setValue(0);
+    scale.setValue(0.8);
+    
+    Animated.parallel([
+      Animated.timing(anim, { 
+        toValue: 1, 
+        duration: 400, 
+        useNativeDriver: true 
+      }),
+      Animated.spring(scale, {
+        toValue: 1,
+        friction: 8,
+        tension: 100,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [trigger, anim, scale]);
+
+  return (
+    <Animated.View style={{ opacity: anim, transform: [{ scale }] }}>
+      <Image 
+        source={source} 
+        style={styles.feedbackIcon}
+        resizeMode="contain"
+      />
+    </Animated.View>
+  );
+}
 type FeedbackModalProps = {
   overlay: OverlayState | null;
   hide: () => void;
   /** Haptic pattern to buzz when the overlay appears. */
   haptic: number | number[];
-  render?: (size: number, onFinish: () => void) => React.ReactNode;
-  /**
-   * Success style: text-only banner over a golden edge glow, no animation
-   * and no dimmed backdrop.
-   */
-  showGlow?: boolean;
+  /** Icon to show (success.png or unsuccess.png). */
+  iconSource?: any;
 };
 
 /**
  * Shared modal shell for one feedback channel (success OR error). Owns the
  * "clear exactly once, only my own id" dismissal logic so both hosts behave
- * identically.
+ * identically. Shows icon + message over a warm golden glow.
  */
-function FeedbackModal({ overlay, hide, haptic, render, showGlow = false }: FeedbackModalProps) {
+function FeedbackModal({ overlay, hide, haptic, iconSource }: FeedbackModalProps) {
   // The id we're currently showing, so the fallback timer and finish handler
   // only ever clear the overlay they belong to (not a newer one).
   const shownId = useRef<number | null>(null);
@@ -143,27 +174,17 @@ function FeedbackModal({ overlay, hide, haptic, render, showGlow = false }: Feed
       animationType="fade"
       onRequestClose={dismiss}
     >
-      {showGlow ? (
-        <>
-          <SuccessGlowEdge key={overlay?.id ?? 0} trigger={overlay ? overlay.id : null} />
-          <Pressable style={styles.glowBackdrop} onPress={dismiss}>
-            {overlay?.message ? (
-              <View style={styles.banner}>
-                <Text style={styles.bannerText}>{overlay.message}</Text>
-              </View>
-            ) : null}
-          </Pressable>
-        </>
-      ) : (
-        <Pressable style={styles.backdrop} onPress={dismiss}>
-          <View style={styles.card}>
-            {overlay && render ? render(160, dismiss) : null}
-            {overlay?.message ? (
-              <Text style={styles.message}>{overlay.message}</Text>
-            ) : null}
-          </View>
-        </Pressable>
-      )}
+      <WarmGoldenGlow key={overlay?.id ?? 0} trigger={overlay ? overlay.id : null} />
+      <Pressable style={styles.glowBackdrop} onPress={dismiss}>
+        <View style={styles.contentCard}>
+          {iconSource && overlay ? (
+            <FeedbackIcon source={iconSource} trigger={overlay.id} />
+          ) : null}
+          {overlay?.message ? (
+            <Text style={styles.message}>{overlay.message}</Text>
+          ) : null}
+        </View>
+      </Pressable>
     </Modal>
   );
 }
@@ -179,63 +200,48 @@ export function FeedbackOverlayHost() {
         overlay={error ? null : success}
         hide={hideSuccessOverlay}
         haptic={20}
-        showGlow
+        iconSource={require('../../../../images/icons/success.png')}
       />
       <FeedbackModal
         overlay={error}
         hide={hideErrorOverlay}
         haptic={[0, 30, 40, 30]}
-        render={(size, onFinish) => (
-          <ErrorAnimation key={error?.id} size={size} onFinish={onFinish} />
-        )}
+        iconSource={require('../../../../images/icons/unsuccess.png')}
       />
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.55)',
-    padding: spacing.lg,
-  },
   glowBackdrop: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     padding: spacing.lg,
   },
-  banner: {
-    maxWidth: '90%',
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.xl,
-    borderRadius: 16,
-    backgroundColor: colors.surfaceCard,
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 4,
-  },
-  bannerText: {
-    ...typography.headlineSm,
-    color: colors.neutral,
-    textAlign: 'center',
-  },
-  card: {
+  contentCard: {
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: spacing.xl,
     paddingHorizontal: spacing.xl,
     borderRadius: 24,
     backgroundColor: colors.surfaceCard,
+    minWidth: 200,
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
+  },
+  feedbackIcon: {
+    width: 80,
+    height: 80,
+    marginBottom: spacing.sm,
   },
   message: {
     ...typography.headlineSm,
     color: colors.neutral,
     textAlign: 'center',
-    marginTop: spacing.md,
+    marginTop: spacing.xs,
   },
 });

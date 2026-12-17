@@ -35,7 +35,7 @@ import { resolveMediaUrl } from '../../../services/media/mediaUrl';
 import { userSettingsStore } from '../../../shared/state/userSettingsStore';
 import type { TogetherStackParamList } from '../../../navigation/TogetherStackParamList';
 import { togetherService } from '../services/togetherService';
-import { showSuccess, showError } from '../../../shared/state/bannerStore';
+import { showErrorOverlay } from '../../../shared/state/errorOverlayStore';
 import {
   DATE_VIBE_CATEGORY_DISPLAY,
   DATE_ATMOSPHERE_DISPLAY,
@@ -499,10 +499,10 @@ export function DateIdeasDashboardScreen() {
     async (item: DateIdeaResponse) => {
       try {
         await togetherService.deleteDateIdea(item.id);
-        showSuccess('Deleted!');
+        showErrorOverlay('Deleted');
         load();
       } catch {
-        showError('Could not delete that idea.');
+        showErrorOverlay('Could not delete that idea.');
       }
     },
     [load],
@@ -635,7 +635,7 @@ export function DateIdeasDashboardScreen() {
           accessibilityRole="button"
           accessibilityLabel="Add a date idea"
         >
-          <Text style={styles.addBtnText}>+ Add Idea</Text>
+          <Image source={require('../../../../images/icons/add.png')} style={styles.addIcon} resizeMode="contain" /><Text style={styles.addBtnText}>Add Idea</Text>
         </Pressable>
       </View>
 
@@ -763,6 +763,13 @@ const styles = StyleSheet.create({
     borderColor: colors.gold,
     alignItems: 'center',
     paddingVertical: 14,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: spacing.xs,
+  },
+  addIcon: {
+    width: 16,
+    height: 16,
   },
   addBtnText: { ...typography.bodySemiBold, color: colors.gold, fontSize: 14 },
 

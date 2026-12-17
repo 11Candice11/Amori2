@@ -8,6 +8,7 @@
 import React, { useCallback, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   ImageBackground,
   Keyboard,
   KeyboardAvoidingView,
@@ -191,7 +192,11 @@ export function NeedAHugScreen() {
               <ActivityIndicator color={colors.ctaText} />
             ) : (
               <>
-                <HandHeartIcon color={colors.ctaText} />
+                <Image
+                  source={require('../../../../images/icons/send.png')}
+                  style={styles.sendIcon}
+                  resizeMode="contain"
+                />
                 <Text style={styles.ctaText}>Send Me a Hug</Text>
               </>
             )}
@@ -381,6 +386,11 @@ const styles = StyleSheet.create({
     borderRadius: 30,
   },
   ctaDisabled: { opacity: 0.6 },
+  sendIcon: {
+    width: 20,
+    height: 20,
+    tintColor: colors.ctaText,
+  },
   ctaText: { ...typography.bodySemiBold, color: colors.ctaText, fontSize: 17 },
 
   hintRow: {

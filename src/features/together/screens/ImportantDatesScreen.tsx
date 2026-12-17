@@ -32,7 +32,6 @@ import Svg, { Path } from 'react-native-svg';
 import { colors, spacing, typography } from '../../../shared/theme';
 import { AppHeader } from '../../../shared/components/header';
 import { DateTimeField, toIsoDate } from '../../../shared/components/inputs';
-import { showSuccess, showError } from '../../../shared/state/bannerStore';
 import { showSuccessOverlay } from '../../../shared/state/successOverlayStore';
 import { showErrorOverlay } from '../../../shared/state/errorOverlayStore';
 import { userSettingsStore } from '../../../shared/state/userSettingsStore';
@@ -181,11 +180,11 @@ export function ImportantDatesScreen() {
       setError(null);
       try {
         await togetherService.deleteImportantDate(item.id);
-        showSuccess('Deleted!');
+        showErrorOverlay('Deleted');
         await load();
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Could not delete the date.');
-        showError('Sorry that failed :(');
+        showErrorOverlay('Sorry that failed :(');
       } finally {
         setBusyId(null);
       }

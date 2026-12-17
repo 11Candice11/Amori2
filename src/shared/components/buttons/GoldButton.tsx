@@ -9,7 +9,7 @@
  */
 import React, { useRef } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View, ActivityIndicator } from 'react-native';
-import { colors, spacing, typography } from '../../theme';
+import { colors, spacing, typography, layout } from '../../theme';
 
 export type GoldButtonProps = {
   /** Button text */
@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.ctaBackground,
-    borderRadius: 14,
+    borderRadius: layout.inputRadius,
     // 3D Beveled border effect
     borderTopWidth: 3,
     borderLeftWidth: 3,

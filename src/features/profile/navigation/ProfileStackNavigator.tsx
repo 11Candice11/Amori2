@@ -19,7 +19,7 @@ export function ProfileStackNavigator() {
     <Stack.Navigator
       screenOptions={{
         headerShown: false,
-        cardStyle: { backgroundColor: colors.background },
+        contentStyle: { backgroundColor: colors.background },
       }}
     >
       <Stack.Screen
@@ -34,8 +34,6 @@ export function ProfileStackNavigator() {
         component={AchievementsScreen}
         options={{
           headerShown: false,
-          // Enable slide animation for modal-like feel
-          animationEnabled: true,
         }}
       />
     </Stack.Navigator>

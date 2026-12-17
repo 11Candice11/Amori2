@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -86,7 +87,16 @@ export function AddResponseScreen() {
           >
             {submitting
               ? <ActivityIndicator color={colors.ctaText} />
-              : <Text style={styles.btnText}>Submit Response</Text>}
+              : (
+                <>
+                  <Image
+                    source={require('../../../../images/icons/send.png')}
+                    style={styles.sendIcon}
+                    resizeMode="contain"
+                  />
+                  <Text style={styles.btnText}>Submit Response</Text>
+                </>
+              )}
           </Pressable>
         </View>
       </KeyboardAvoidingView>
@@ -125,7 +135,14 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
+    flexDirection: 'row',
+    gap: spacing.xs,
   },
   btnDisabled: { opacity: 0.45 },
+  sendIcon: {
+    width: 18,
+    height: 18,
+    tintColor: colors.ctaText,
+  },
   btnText: { ...typography.bodySemiBold, color: colors.ctaText, fontSize: 16 },
 });

@@ -117,25 +117,24 @@ function HeartIcon({ size = 20 }: { size?: number }) {
 function DashboardBell({ onPress }: { onPress?: () => void }) {
   const count = useNotificationCount();
   const hasUnread = count > 0;
-  const label = count > 99 ? '99+' : String(count);
 
   return (
     <Pressable
       onPress={onPress}
-      style={styles.iconCircle}
       hitSlop={8}
       accessibilityRole="button"
       accessibilityLabel={hasUnread ? `Notifications, ${count} unread` : 'Notifications'}
       android_ripple={{ color: 'rgba(139,111,58,0.15)', borderless: true }}
     >
-      <ActionImageIcon name="notifications" size={22} />
-      {hasUnread ? (
-        <View style={styles.bellBadge}>
-          <Text style={styles.bellBadgeText} numberOfLines={1}>
-            {label}
-          </Text>
-        </View>
-      ) : null}
+      <Image
+        source={
+          hasUnread
+            ? require('../../../../images/icons/notifications_unread.png')
+            : require('../../../../images/icons/notifications.png')
+        }
+        style={styles.bellIcon}
+        resizeMode="contain"
+      />
     </Pressable>
   );
 }
@@ -431,18 +430,6 @@ export function SanctuaryDashboard({
         </View>
 
         <View style={styles.topBarRight}>
-          {/* S.O.S — subtle round emergency button; low-key so it's there when
-              needed without dominating the sanctuary. */}
-          <Pressable
-            style={({ pressed }) => [styles.sosButton, pressed && styles.pressed]}
-            onPress={onSOS}
-            hitSlop={8}
-            android_ripple={{ color: 'rgba(179,64,64,0.2)', borderless: true }}
-            accessibilityRole="button"
-            accessibilityLabel="S.O.S emergency"
-          >
-            <ActionImageIcon name="sos" size={20} />
-          </Pressable>
           <DashboardBell onPress={onOpenNotifications} />
           <View style={styles.avatarRing}>
             <View style={styles.avatarInner}>
@@ -767,6 +754,9 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     marginBottom: spacing.lg,
   },
+  topBarLeft: {
+    width: 40, // Match the avatar ring width to maintain balance
+  },
   iconCircle: {
     width: 40,
     height: 40,
@@ -782,25 +772,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
   },
-  bellBadge: {
-    position: 'absolute',
-    top: -2,
-    right: -2,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    paddingHorizontal: 4,
-    backgroundColor: colors.emergency,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: colors.background,
-  },
-  bellBadgeText: {
-    ...typography.label,
-    color: colors.neutral,
-    fontSize: 10,
-    letterSpacing: 0,
+  bellIcon: {
+    width: 32,
+    height: 32,
   },
   avatarRing: {
     width: 40,
@@ -824,9 +798,8 @@ const styles = StyleSheet.create({
     color: colors.gold,
     fontSize: 14,
     letterSpacing: 0,
-  },
-  topBarLeft: {
-    width: 40, // Match the avatar ring width to maintain balance
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   // Hero with radial emerald glow behind the greeting
@@ -834,10 +807,11 @@ const styles = StyleSheet.create({
     position: 'relative',
     marginBottom: spacing.md,
     overflow: 'visible',
+    marginTop: spacing.md,
   },
   heroGlow: {
     position: 'absolute',
-    top: -60,
+    top: -20,
     left: '50%',
     marginLeft: -150,
     width: 300,
@@ -848,7 +822,7 @@ const styles = StyleSheet.create({
   },
   heroScrim: {
     position: 'absolute',
-    top: -spacing.lg * 2,
+    top: 0,
     left: -spacing.md,
     right: -spacing.md,
     bottom: -spacing.sm,

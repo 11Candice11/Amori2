@@ -7,10 +7,10 @@ import { quadrantFromCheckIn } from '../features/mood/types/mood.types';
 
 /** Mood icon assets keyed by quadrant. */
 export const MOOD_ICON_SOURCES = {
-  HIGH_PLEASANT: require('../../images/icons/mood_high_pleasant.png'),
-  LOW_PLEASANT: require('../../images/icons/mood_low_pleasant.png'),
-  HIGH_UNPLEASANT: require('../../images/icons/mood_high_unpleasant.png'),
-  LOW_UNPLEASANT: require('../../images/icons/mood_low_unpleasant.png'),
+  HIGH_PLEASANT: require('../../images/icons/high_pleasant.png'),
+  LOW_PLEASANT: require('../../images/icons/low_pleasant.png'),
+  HIGH_UNPLEASANT: require('../../images/icons/high_unpleasant.png'),
+  LOW_UNPLEASANT: require('../../images/icons/low_unpleasant.png'),
 } satisfies Record<MoodQuadrant, ImageSourcePropType>;
 
 /** Fallback icon when no mood is available. */

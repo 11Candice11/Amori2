@@ -28,7 +28,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { colors, spacing, typography } from '../../../shared/theme';
 import { AppHeader } from '../../../shared/components/header';
-import { showSuccess, showError } from '../../../shared/state/bannerStore';
+import { showError } from '../../../shared/state/bannerStore';
 import { showSuccessOverlay } from '../../../shared/state/successOverlayStore';
 import { showErrorOverlay } from '../../../shared/state/errorOverlayStore';
 import { resolveMediaUrl } from '../../../services/media/mediaUrl';
@@ -157,7 +157,7 @@ export function VisionBoardItemDetailScreen() {
         onPress: () =>
           runAction(async () => {
             await visionBoardService.deleteItem(item.id);
-            showSuccess('Removed');
+            showErrorOverlay('Removed');
             navigation.goBack();
           }, 'Could not remove.'),
       },

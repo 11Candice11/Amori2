@@ -3,7 +3,7 @@
  * Shows daily habit/task items with completion states.
  */
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { colors, spacing, typography } from '../../../shared/theme';
@@ -35,14 +35,11 @@ function CheckCircle({ done }: { done: boolean }) {
 
 function PlusIcon() {
   return (
-    <Svg width={14} height={14} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M12 5v14M5 12h14"
-        stroke={colors.gold}
-        strokeWidth={2}
-        strokeLinecap="round"
-      />
-    </Svg>
+    <Image
+      source={require('../../../../images/icons/add.png')}
+      style={{ width: 14, height: 14, tintColor: colors.gold }}
+      resizeMode="contain"
+    />
   );
 }
 

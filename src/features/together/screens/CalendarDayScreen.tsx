@@ -18,6 +18,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   ScrollView,
   StatusBar,
@@ -100,9 +101,11 @@ function ChevronRight() {
 
 function PlusIcon() {
   return (
-    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-      <Path d="M12 5v14M5 12h14" stroke={colors.neutral} strokeWidth={1.9} strokeLinecap="round" />
-    </Svg>
+    <Image
+      source={require('../../../../images/icons/add.png')}
+      style={{ width: 20, height: 20, tintColor: colors.neutral }}
+      resizeMode="contain"
+    />
   );
 }
 

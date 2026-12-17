@@ -3,6 +3,7 @@
  * hand-rolled react-native-svg icon convention (see shared/icons/TabIcons).
  */
 import React from 'react';
+import { Image, StyleSheet } from 'react-native';
 import Svg, { Path, Circle } from 'react-native-svg';
 
 type IconProps = {
@@ -84,11 +85,20 @@ export function ChevronDownIcon({ color, size = 20 }: IconProps) {
 
 export function ChevronRightIcon({ color, size = 20 }: IconProps) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Path d="M9 6l6 6-6 6" stroke={color} strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" />
-    </Svg>
+    <Image
+      source={require('../../../../images/icons/chevron_left.png')}
+      style={[styles.chevronIcon, styles.chevronRotated, { width: size, height: size }]}
+      resizeMode="contain"
+    />
   );
 }
+
+const styles = StyleSheet.create({
+  chevronIcon: {},
+  chevronRotated: {
+    transform: [{ rotate: '180deg' }],
+  },
+});
 
 export function ChevronUpIcon({ color, size = 20 }: IconProps) {
   return (

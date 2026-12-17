@@ -4,7 +4,7 @@
  * trigger inventory grouped by physical / emotional / relational signals.
  */
 import React, { useMemo, useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -172,7 +172,12 @@ export function GroundingCheckpointScreen() {
           accessibilityLabel="Add custom trigger"
           android_ripple={{ color: 'rgba(139,111,58,0.15)' }}
         >
-          <Text style={styles.addButtonText}>+ Add Custom Trigger</Text>
+          <Image
+            source={require('../../../../images/icons/add.png')}
+            style={styles.addIcon}
+            resizeMode="contain"
+          />
+          <Text style={styles.addButtonText}>Add Custom Trigger</Text>
         </Pressable>
 
         <NoteCallout icon={<LeafIcon color={colors.gold} size={18} />} style={styles.note}>
@@ -303,6 +308,13 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(139,111,58,0.05)',
     alignItems: 'center',
     justifyContent: 'center',
+    flexDirection: 'row',
+    gap: spacing.xs,
+  },
+  addIcon: {
+    width: 16,
+    height: 16,
+    tintColor: colors.gold,
   },
   addButtonPressed: {
     backgroundColor: 'rgba(139,111,58,0.12)',

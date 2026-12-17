@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -216,7 +217,14 @@ export function ChatDetailScreen() {
               {sendingHug ? (
                 <ActivityIndicator color={colors.neutral} />
               ) : (
-                <Text style={styles.secondaryText}>Send a gentle hug</Text>
+                <>
+                  <Image
+                    source={require('../../../../images/icons/send.png')}
+                    style={styles.sendIconSmall}
+                    resizeMode="contain"
+                  />
+                  <Text style={styles.secondaryText}>Send a gentle hug</Text>
+                </>
               )}
             </Pressable>
             <Pressable
@@ -323,6 +331,14 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
     backgroundColor: colors.surfaceCard,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: spacing.xs,
+  },
+  sendIconSmall: {
+    width: 14,
+    height: 14,
+    tintColor: colors.neutral,
   },
   secondaryText: { ...typography.bodySm, color: colors.neutral },
   disabled: { opacity: 0.6 },

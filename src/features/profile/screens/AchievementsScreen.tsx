@@ -10,13 +10,13 @@ import {
   ActivityIndicator,
   ImageBackground,
   Pressable,
-  SafeAreaView,
   ScrollView,
   StatusBar,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, spacing, typography } from '../../../shared/theme';
 import { AppHeader } from '../../../shared/components/header';
 import { BadgeGrid } from '../../../shared/components/BadgeGrid';
@@ -46,31 +46,46 @@ export function AchievementsScreen() {
 
   // Get unique categories
   const categories = useMemo(() => {
-    const cats = new Set<BadgeCategory>();
-    ALL_BADGES.forEach(badge => cats.add(badge.category));
-    return Array.from(cats).sort();
+    try {
+      const cats = new Set<BadgeCategory>();
+      ALL_BADGES.forEach(badge => cats.add(badge.category));
+      return Array.from(cats).sort();
+    } catch (err) {
+      console.error('Error getting categories:', err);
+      return [];
+    }
   }, []);
 
   // Filter badges by selected category
   const displayedBadges = useMemo(() => {
-    if (selectedCategory === 'all') {
-      return ALL_BADGES;
+    try {
+      if (selectedCategory === 'all') {
+        return ALL_BADGES;
+      }
+      return getBadgesByCategory(selectedCategory as BadgeCategory);
+    } catch (err) {
+      console.error('Error filtering badges:', err);
+      return [];
     }
-    return getBadgesByCategory(selectedCategory as BadgeCategory);
   }, [selectedCategory]);
 
   // Group badges by category for display
   const badgesByCategory = useMemo(() => {
-    const grouped: Record<BadgeCategory, string[]> = {} as Record<BadgeCategory, string[]>;
-    
-    displayedBadges.forEach(badge => {
-      if (!grouped[badge.category]) {
-        grouped[badge.category] = [];
-      }
-      grouped[badge.category].push(badge.id);
-    });
+    try {
+      const grouped: Record<BadgeCategory, string[]> = {} as Record<BadgeCategory, string[]>;
+      
+      displayedBadges.forEach(badge => {
+        if (!grouped[badge.category]) {
+          grouped[badge.category] = [];
+        }
+        grouped[badge.category].push(badge.id);
+      });
 
-    return grouped;
+      return grouped;
+    } catch (err) {
+      console.error('Error grouping badges:', err);
+      return {} as Record<BadgeCategory, string[]>;
+    }
   }, [displayedBadges]);
 
   const handleBadgePress = useCallback((badgeId: string) => {
@@ -83,8 +98,8 @@ export function AchievementsScreen() {
 
   // Stats
   const totalBadges = ALL_BADGES.length;
-  const earnedCount = unlockedBadges.size;
-  const completionPercent = Math.round((earnedCount / totalBadges) * 100);
+  const earnedCount = unlockedBadges?.size ?? 0;
+  const completionPercent = totalBadges > 0 ? Math.round((earnedCount / totalBadges) * 100) : 0;
 
   return (
     <ImageBackground source={backgroundImage} style={styles.background} resizeMode="cover">
@@ -98,16 +113,23 @@ export function AchievementsScreen() {
           style={styles.scroll}
           contentContainerStyle={styles.container}
           showsVerticalScrollIndicator={false}
-          refreshControl={loading ? undefined : {
-            refreshing: false,
-            onRefresh: refresh,
-          } as any}
         >
           {/* Loading state */}
-          {loading && !unlockedBadges.size ? (
+          {loading && earnedCount === 0 ? (
             <View style={styles.loadingContainer}>
               <ActivityIndicator size="large" color={colors.gold} />
               <Text style={styles.loadingText}>Loading achievements...</Text>
+            </View>
+          ) : error ? (
+            <View style={styles.errorContainer}>
+              <Text style={styles.errorText}>Failed to load achievements</Text>
+              <Text style={styles.errorDetails}>{error.message}</Text>
+              <Pressable
+                style={({ pressed }) => [styles.retryButton, pressed && styles.retryButtonPressed]}
+                onPress={refresh}
+              >
+                <Text style={styles.retryButtonText}>Try Again</Text>
+              </Pressable>
             </View>
           ) : (
             <>
@@ -210,19 +232,6 @@ export function AchievementsScreen() {
               ))}
             </>
           )}
-
-          {/* Error state */}
-          {error && !loading && (
-            <View style={styles.errorContainer}>
-              <Text style={styles.errorText}>Failed to load achievements</Text>
-              <Pressable
-                style={({ pressed }) => [styles.retryButton, pressed && styles.retryButtonPressed]}
-                onPress={refresh}
-              >
-                <Text style={styles.retryButtonText}>Try Again</Text>
-              </Pressable>
-            </View>
-          )}
         </ScrollView>
 
         {/* Badge details modal */}
@@ -288,9 +297,18 @@ const styles = StyleSheet.create({
   },
 
   errorText: {
-    ...typography.body,
+    ...typography.bodySemiBold,
     color: colors.emergency,
+    marginBottom: spacing.sm,
+    textAlign: 'center',
+  },
+
+  errorDetails: {
+    ...typography.body,
+    color: colors.neutralMuted,
     marginBottom: spacing.md,
+    textAlign: 'center',
+    paddingHorizontal: spacing.lg,
   },
 
   retryButton: {

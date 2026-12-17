@@ -475,7 +475,12 @@ export function SendGiftModal({ visible, onClose, onSent, cardNumber }: SendGift
                   accessibilityRole="button"
                   accessibilityLabel="Add a photo or video"
                 >
-                  <Text style={styles.addImageText}>+ Add photo or video</Text>
+                  <Image
+                    source={require('../../../../images/icons/add.png')}
+                    style={styles.addIcon}
+                    resizeMode="contain"
+                  />
+                  <Text style={styles.addImageText}>Add photo or video</Text>
                 </Pressable>
               )}
 
@@ -589,7 +594,14 @@ export function SendGiftModal({ visible, onClose, onSent, cardNumber }: SendGift
                 {sending ? (
                   <ActivityIndicator color={colors.ctaText} />
                 ) : (
-                  <Text style={styles.sendBtnText}>Send gift</Text>
+                  <>
+                    <Image
+                      source={require('../../../../images/icons/send.png')}
+                      style={styles.sendIcon}
+                      resizeMode="contain"
+                    />
+                    <Text style={styles.sendBtnText}>Send gift</Text>
+                  </>
                 )}
               </Pressable>
             </ScrollView>
@@ -671,6 +683,14 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     alignItems: 'center',
     backgroundColor: colors.background,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: spacing.xs,
+  },
+  addIcon: {
+    width: 16,
+    height: 16,
+    tintColor: colors.gold,
   },
   addImageText: {
     ...typography.bodySemiBold,
@@ -826,8 +846,15 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
+    flexDirection: 'row',
+    gap: spacing.xs,
   },
   sendBtnDisabled: { opacity: 0.6 },
+  sendIcon: {
+    width: 18,
+    height: 18,
+    tintColor: colors.ctaText,
+  },
   sendBtnText: {
     ...typography.bodySemiBold,
     color: colors.ctaText,

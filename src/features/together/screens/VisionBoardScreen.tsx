@@ -20,6 +20,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   ImageBackground,
   Pressable,
   RefreshControl,
@@ -249,7 +250,12 @@ export function VisionBoardScreen() {
             accessibilityRole="button"
             accessibilityLabel="Add to our vision"
           >
-            <Text style={styles.addBtnText}>+ Add Vision</Text>
+            <Image
+              source={require('../../../../images/icons/add.png')}
+              style={styles.addIcon}
+              resizeMode="contain"
+            />
+            <Text style={styles.addBtnText}>Add Vision</Text>
           </Pressable>
           <Pressable
             style={({ pressed }) => [styles.addDreamBtn, pressed && styles.pressed]}
@@ -263,6 +269,11 @@ export function VisionBoardScreen() {
 
         {/* Search */}
         <View style={styles.searchWrap}>
+          <Image
+            source={require('../../../../images/icons/search.png')}
+            style={styles.searchIcon}
+            resizeMode="contain"
+          />
           <TextInput
             style={styles.searchInput}
             value={search}
@@ -446,6 +457,13 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     paddingVertical: 12,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: spacing.xs,
+  },
+  addIcon: {
+    width: 16,
+    height: 16,
   },
   addBtnText: {
     ...typography.bodySemiBold,
@@ -477,6 +495,11 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     paddingHorizontal: spacing.md,
     marginBottom: spacing.md,
+    gap: spacing.xs,
+  },
+  searchIcon: {
+    width: 18,
+    height: 18,
   },
   searchInput: {
     flex: 1,

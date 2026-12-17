@@ -17,6 +17,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -427,7 +428,14 @@ export function PlanDateScreen() {
             {sending ? (
               <ActivityIndicator color={colors.ctaText} />
             ) : (
-              <Text style={styles.sendBtnText}>Send Invite to {partnerName.split(' ')[0]}</Text>
+              <>
+                <Image
+                  source={require('../../../../images/icons/send.png')}
+                  style={styles.sendIcon}
+                  resizeMode="contain"
+                />
+                <Text style={styles.sendBtnText}>Send Invite to {partnerName.split(' ')[0]}</Text>
+              </>
             )}
           </Pressable>
 
@@ -580,6 +588,14 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.5,
     shadowRadius: 8,
     elevation: 6,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: spacing.xs,
+  },
+  sendIcon: {
+    width: 18,
+    height: 18,
+    tintColor: colors.ctaText,
   },
   sendBtnText: { ...typography.bodySemiBold, color: colors.ctaText, fontSize: 16 },
 

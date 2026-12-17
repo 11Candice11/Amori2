@@ -39,8 +39,9 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { colors, spacing, typography } from '../../../shared/theme';
 import { AppHeader } from '../../../shared/components/header';
-import { showSuccess, showError } from '../../../shared/state/bannerStore';
+import { showError } from '../../../shared/state/bannerStore';
 import { showSuccessOverlay } from '../../../shared/state/successOverlayStore';
+import { showErrorOverlay } from '../../../shared/state/errorOverlayStore';
 import { resolveMediaUrl } from '../../../services/media/mediaUrl';
 import type { TogetherStackParamList } from '../../../navigation/TogetherStackParamList';
 import { togetherService } from '../services/togetherService';
@@ -232,7 +233,13 @@ function Row({
               disabled={busy}
               accessibilityRole="button"
               accessibilityLabel={`Edit ${item.name}`}
+              style={styles.actionButton}
             >
+              <Image
+                source={require('../../../../images/icons/edit.png')}
+                style={styles.actionIcon}
+                resizeMode="contain"
+              />
               <Text style={styles.editText}>Edit</Text>
             </Pressable>
             <Pressable
@@ -241,7 +248,13 @@ function Row({
               disabled={busy}
               accessibilityRole="button"
               accessibilityLabel={`Delete ${item.name}`}
+              style={styles.actionButton}
             >
+              <Image
+                source={require('../../../../images/icons/delete.png')}
+                style={styles.actionIcon}
+                resizeMode="contain"
+              />
               <Text style={styles.deleteText}>Delete</Text>
             </Pressable>
           </View>
@@ -305,12 +318,12 @@ export function WishlistScreen() {
         if (fulfilling) {
           showSuccessOverlay('Wish fulfilled ❤');
         } else {
-          showSuccess('Wish reopened');
+          showSuccessOverlay('Wish reopened');
         }
         await load();
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Could not update the item.');
-        showError('Sorry that failed :(');
+        showErrorOverlay('Sorry that failed :(');
       } finally {
         setBusyId(null);
       }
@@ -349,11 +362,11 @@ export function WishlistScreen() {
       setError(null);
       try {
         await togetherService.deleteWishlistItem(item.id);
-        showSuccess('Deleted!');
+        showErrorOverlay('Deleted');
         await load();
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Could not delete the item.');
-        showError('Sorry that failed :(');
+        showErrorOverlay('Sorry that failed :(');
       } finally {
         setBusyId(null);
       }
@@ -428,7 +441,12 @@ export function WishlistScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Add to wishlist"
               >
-                <Text style={styles.addBtnText}>+ Add to Wishlist</Text>
+                <Image
+                  source={require('../../../../images/icons/add.png')}
+                  style={styles.addIcon}
+                  resizeMode="contain"
+                />
+                <Text style={styles.addBtnText}>Add to Wishlist</Text>
               </Pressable>
             }
             ListEmptyComponent={
@@ -611,6 +629,15 @@ const styles = StyleSheet.create({
     color: colors.neutralMuted,
     fontSize: 13,
   },
+  actionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  actionIcon: {
+    width: 16,
+    height: 16,
+  },
   editText: {
     ...typography.bodySemiBold,
     color: colors.gold,
@@ -653,6 +680,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
+    flexDirection: 'row',
+    gap: spacing.xs,
     // 3D beveled border
     borderTopWidth: 3,
     borderLeftWidth: 3,
@@ -670,6 +699,10 @@ const styles = StyleSheet.create({
   },
   addBtnPressed: {
     opacity: 0.7,
+  },
+  addIcon: {
+    width: 16,
+    height: 16,
   },
   addBtnText: {
     ...typography.bodySemiBold,

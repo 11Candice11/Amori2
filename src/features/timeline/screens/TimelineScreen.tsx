@@ -14,6 +14,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Image,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -46,9 +47,11 @@ type Nav = NativeStackNavigationProp<TimelineStackParamList, 'TimelineHome'>;
 
 function PlusIcon({ color = colors.ctaText }: { color?: string }) {
   return (
-    <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
-      <Path d="M12 5v14M5 12h14" stroke={color} strokeWidth={2} strokeLinecap="round" />
-    </Svg>
+    <Image
+      source={require('../../../../images/icons/add.png')}
+      style={{ width: 18, height: 18, tintColor: color }}
+      resizeMode="contain"
+    />
   );
 }
 
@@ -276,6 +279,11 @@ export function TimelineScreen() {
 
           {/* Search */}
           <View style={styles.searchWrap}>
+            <Image
+              source={require('../../../../images/icons/search.png')}
+              style={styles.searchIcon}
+              resizeMode="contain"
+            />
             <TextInput
               style={styles.searchInput}
               value={search}
@@ -384,6 +392,11 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     paddingHorizontal: spacing.md,
     marginBottom: spacing.md,
+    gap: spacing.xs,
+  },
+  searchIcon: {
+    width: 18,
+    height: 18,
   },
   searchInput: {
     flex: 1,

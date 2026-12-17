@@ -36,7 +36,7 @@ export interface ShowErrorOverlayOptions {
   durationMs?: number;
 }
 
-const DEFAULT_DURATION_MS = 2500;
+const DEFAULT_DURATION_MS = 4000;
 
 /**
  * Show the failure overlay. Safe to call from anywhere. Calling again replaces

@@ -5,24 +5,23 @@
  * per-screen inline definitions.
  */
 import React from 'react';
-import Svg, { Path } from 'react-native-svg';
-import { colors } from '../../theme';
+import { Image, StyleSheet } from 'react-native';
 
 type Props = {
   color?: string;
   size?: number;
 };
 
-export function BackIcon({ color = colors.neutral, size = 22 }: Props) {
+export function BackIcon({ color, size = 22 }: Props) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M15 18l-6-6 6-6"
-        stroke={color}
-        strokeWidth={1.75}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Svg>
+    <Image
+      source={require('../../../../images/icons/back.png')}
+      style={[styles.icon, { width: size, height: size }]}
+      resizeMode="contain"
+    />
   );
 }
+
+const styles = StyleSheet.create({
+  icon: {},
+});
