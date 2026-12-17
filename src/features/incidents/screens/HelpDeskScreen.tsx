@@ -18,6 +18,7 @@ import { useMoodBackground } from '../../../shared/state/moodBackgroundStore';
 import { useHelpDesk } from '../hooks/useHelpDesk';
 import { isOpenIncidentStatus } from '../types/incident.types';
 import { IncidentRow } from '../components/IncidentRow';
+import { IncidentCard } from '../components/IncidentCard';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { AppHeader } from '../../../shared/components/header';
 import { Button } from '../../../shared/components/buttons/Button';
